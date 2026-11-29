@@ -1,0 +1,3831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VIJAY | ERP Implementation Engineer | Cloud ERP Solutions</title>
+  <style>
+    :root {
+      --acn-purple: #A100FF;
+      --acn-purple-bright: #B833FF;
+      --acn-purple-dark: #7500C0;
+      --acn-purple-deep: #3B0066;
+      --acn-obsidian: #09090D;
+      --acn-charcoal: #111118;
+      --acn-surface: #171722;
+      --acn-surface-light: #F5F4F9;
+      --acn-ink: #0A0A0E;
+      --border-subtle: rgba(15, 23, 42, 0.12);
+      --border-dark: rgba(255, 255, 255, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #FFFFFF;
+      color: var(--acn-ink);
+      overflow-x: hidden;
+      line-height: 1.55;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .container {
+        padding-left: 24px;
+        padding-right: 24px;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .container {
+        padding-left: 32px;
+        padding-right: 32px;
+      }
+    }
+
+    /* Angular precision arrow accent */
+    .acn-arrow {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-top: 2.5px solid var(--acn-purple);
+      border-right: 2.5px solid var(--acn-purple);
+      transform: rotate(45deg);
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .acn-card:hover .acn-arrow {
+      transform: rotate(45deg) translate(3px, -3px);
+      border-color: var(--acn-purple-dark);
+    }
+
+    /* Subtle light and dark technical grid backgrounds */
+    .acn-grid-light {
+      background-image:
+        linear-gradient(to right, rgba(161, 0, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(161, 0, 255, 0.06) 1px, transparent 1px);
+      background-size: 44px 44px;
+    }
+
+    .acn-grid-dark {
+      background-image:
+        linear-gradient(to right, rgba(161, 0, 255, 0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(161, 0, 255, 0.14) 1px, transparent 1px);
+      background-size: 44px 44px;
+    }
+
+    /* Section reveal animations */
+    .reveal-section {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal-section.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Speaking aura & equalizer animations */
+    @keyframes auraPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(161, 0, 255, 0.7), 0 0 24px rgba(161, 0, 255, 0.45);
+        transform: scale(1);
+      }
+      50% {
+        box-shadow: 0 0 0 11px rgba(161, 0, 255, 0), 0 0 38px rgba(184, 51, 255, 0.8);
+        transform: scale(1.04);
+      }
+    }
+
+    @keyframes waveBar {
+      0%, 100% { transform: scaleY(0.25); }
+      50% { transform: scaleY(1); }
+    }
+
+    @keyframes micPing {
+      0% { transform: scale(1); opacity: 1; }
+      75%, 100% { transform: scale(2.1); opacity: 0; }
+    }
+
+    .is-speaking-ring {
+      animation: auraPulse 1.2s ease-in-out infinite;
+    }
+
+    .wave-bar {
+      width: 4px;
+      height: 100%;
+      border-radius: 9999px;
+      transform-origin: bottom;
+      animation: waveBar 0.6s ease-in-out infinite;
+    }
+    .wave-bar:nth-child(2) { animation-delay: 0.1s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.2s; }
+    .wave-bar:nth-child(4) { animation-delay: 0.3s; }
+    .wave-bar:nth-child(5) { animation-delay: 0.4s; }
+    .wave-bar:nth-child(6) { animation-delay: 0.5s; }
+
+    .wave-idle .wave-bar {
+      animation: none;
+      transform: scaleY(0.25);
+    }
+
+    /* Header & Navigation */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(9, 9, 13, 0.97);
+      color: #FFFFFF;
+      border-bottom: 1px solid var(--border-dark);
+    }
+
+    .header-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 64px;
+      gap: 12px;
+      padding: 8px 0;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: #A100FF;
+      color: #FFFFFF;
+      font-weight: 900;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(161, 0, 255, 0.35);
+      transition: background-color 0.2s ease;
+    }
+
+    .brand-link:hover .brand-mark {
+      background: #7500C0;
+    }
+
+    .brand-title {
+      font-weight: 900;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #9CA3AF;
+      display: none;
+    }
+
+    @media (min-width: 640px) {
+      .brand-sub { display: block; }
+    }
+
+    .nav-links {
+      display: none;
+      align-items: center;
+      gap: 18px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #D1D5DB;
+    }
+
+    .nav-links a {
+      color: inherit;
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      color: #C77DFF;
+    }
+
+    @media (min-width: 1280px) {
+      .nav-links { display: flex; }
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .lang-select {
+      background: #171722;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 8px;
+      padding: 8px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      cursor: pointer;
+    }
+
+    .lang-select:focus {
+      outline: none;
+      border-color: #A100FF;
+    }
+
+    .btn-dark {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #171722;
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .btn-dark:hover { background: #232334; }
+
+    .btn-narrate {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #171722;
+      color: #E5B8FF;
+      border: 1px solid rgba(161, 0, 255, 0.45);
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .btn-narrate:hover { background: #232334; }
+
+    .btn-ghost-light {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .btn-ghost-light:hover { background: rgba(255, 255, 255, 0.2); }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #A100FF;
+      color: #FFFFFF;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(161, 0, 255, 0.3);
+      transition: background-color 0.2s ease;
+    }
+
+    .btn-primary:hover { background: #7500C0; }
+
+    .action-label-md { display: none; }
+    @media (min-width: 768px) {
+      .action-label-md { display: inline; }
+    }
+
+    .header-subbar {
+      padding: 8px 0;
+      border-top: 1px solid var(--border-dark);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .subbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-tour {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      font-weight: 700;
+      font-size: 12px;
+      background: rgba(161, 0, 255, 0.25);
+      color: #E5B8FF;
+      border: 1px solid rgba(161, 0, 255, 0.55);
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .pill-tour:hover,
+    .pill-tour.is-active {
+      background: #A100FF;
+      color: #FFFFFF;
+    }
+
+    .pill-stop {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 9999px;
+      font-weight: 600;
+      font-size: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #E5E7EB;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .pill-stop:hover { background: rgba(255, 255, 255, 0.16); }
+
+    .pill-speed {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #D1D5DB;
+      background: #151520;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 12px;
+    }
+
+    .pill-speed select {
+      background: transparent;
+      color: #FFFFFF;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+    }
+
+    .pill-offline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      font-weight: 600;
+      font-size: 12px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #F3E8FF;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .pill-offline:hover { background: rgba(255, 255, 255, 0.2); }
+
+    .status-note {
+      font-size: 11px;
+      color: #D896FF;
+      font-weight: 500;
+      display: none;
+    }
+
+    @media (min-width: 768px) {
+      .status-note { display: inline; }
+    }
+
+    /* Voice Command Bar */
+    .voice-bar {
+      background: #150722;
+      color: #FFFFFF;
+      border-bottom: 1px solid rgba(161, 0, 255, 0.3);
+    }
+
+    .voice-bar-inner {
+      padding: 8px 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .voice-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #E9D5FF;
+      font-weight: 600;
+    }
+
+    .voice-chips {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .voice-chip {
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.2s ease;
+    }
+
+    .voice-chip.primary-chip {
+      background: rgba(161, 0, 255, 0.38);
+    }
+
+    .voice-chip:hover { background: #A100FF; }
+
+    /* Live Captions Bar */
+    .caption-bar {
+      background: #0F0818;
+      color: #FFFFFF;
+      border-bottom: 1px solid rgba(161, 0, 255, 0.4);
+    }
+
+    .caption-inner {
+      padding: 10px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .caption-inner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .caption-main {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    @media (min-width: 640px) {
+      .caption-main { align-items: center; }
+    }
+
+    .caption-tag {
+      flex-shrink: 0;
+      padding: 2px 10px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      background: rgba(161, 0, 255, 0.25);
+      color: #E5B8FF;
+      border: 1px solid rgba(161, 0, 255, 0.4);
+    }
+
+    .caption-text {
+      margin: 0;
+      font-size: 13px;
+      color: #F3E8FF;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+
+    .caption-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .caption-nav button {
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .caption-nav button:last-child {
+      background: rgba(161, 0, 255, 0.35);
+    }
+
+    .caption-nav button:hover { background: #A100FF; }
+
+    /* Fixed AI Narration Presenter Widget */
+    .presenter-widget {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 40;
+      width: 296px;
+      border-radius: 16px;
+      background: rgba(17, 17, 24, 0.97);
+      color: #FFFFFF;
+      border: 1px solid rgba(161, 0, 255, 0.55);
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5);
+      padding: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .presenter-widget { width: 328px; }
+    }
+
+    .presenter-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-dark);
+    }
+
+    .presenter-header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .presenter-badge {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #D896FF;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .presenter-minimize {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #E5E7EB;
+      border: none;
+      cursor: pointer;
+    }
+
+    .presenter-minimize:hover { background: rgba(255, 255, 255, 0.2); }
+
+    .presenter-body {
+      padding-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .presenter-body.is-collapsed { display: none; }
+
+    .presenter-ring {
+      position: relative;
+      width: 82px;
+      height: 82px;
+      border-radius: 9999px;
+      padding: 2.5px;
+      background: linear-gradient(to top right, #7500C0, #A100FF, #E0AAFF);
+      flex-shrink: 0;
+    }
+
+    .presenter-frame {
+      width: 100%;
+      height: 100%;
+      border-radius: 9999px;
+      overflow: hidden;
+      background: #1D1030;
+      position: relative;
+    }
+
+    .presenter-frame img,
+    .presenter-frame svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .presenter-frame canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .presenter-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .presenter-name {
+      font-weight: 800;
+      font-size: 14px;
+      color: #FFFFFF;
+    }
+
+    .presenter-role {
+      font-size: 11px;
+      color: #E9D5FF;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .presenter-chapter {
+      font-size: 10px;
+      color: #C77DFF;
+      font-weight: 700;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .presenter-modes {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .mode-btn {
+      padding: 3px 8px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .mode-btn.active {
+      background: #A100FF;
+      color: #FFFFFF;
+    }
+
+    .mode-btn.inactive {
+      background: rgba(255, 255, 255, 0.1);
+      color: #E5E7EB;
+    }
+
+    .mode-btn.inactive:hover { background: rgba(255, 255, 255, 0.2); }
+
+    .presenter-wave {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 16px;
+      margin-top: 8px;
+    }
+
+    /* Hero Section */
+    .hero-section {
+      position: relative;
+      background: #09090D;
+      color: #FFFFFF;
+      border-bottom: 1px solid var(--border-dark);
+      overflow: hidden;
+      padding: 56px 0;
+    }
+
+    @media (min-width: 1024px) {
+      .hero-section { padding: 80px 0; }
+    }
+
+    .hero-glow-top {
+      position: absolute;
+      top: -110px;
+      right: -110px;
+      width: 380px;
+      height: 380px;
+      border-radius: 9999px;
+      background: rgba(161, 0, 255, 0.24);
+      filter: blur(64px);
+      pointer-events: none;
+    }
+
+    .hero-glow-bottom {
+      position: absolute;
+      bottom: 0;
+      left: 25%;
+      width: 320px;
+      height: 320px;
+      border-radius: 9999px;
+      background: rgba(117, 0, 192, 0.2);
+      filter: blur(64px);
+      pointer-events: none;
+    }
+
+    .hero-grid {
+      position: relative;
+      z-index: 10;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 40px;
+      align-items: center;
+    }
+
+    @media (min-width: 1024px) {
+      .hero-grid { grid-template-columns: 8fr 4fr; }
+    }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      background: rgba(161, 0, 255, 0.2);
+      border: 1px solid rgba(161, 0, 255, 0.5);
+      color: #E5B8FF;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .hero-title {
+      margin: 18px 0 0;
+      font-size: 38px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.06;
+    }
+
+    @media (min-width: 640px) {
+      .hero-title { font-size: 52px; }
+    }
+
+    @media (min-width: 1024px) {
+      .hero-title { font-size: 60px; }
+    }
+
+    .hero-title-accent {
+      display: block;
+      margin-top: 6px;
+      color: #E5B8FF;
+    }
+
+    .hero-desc {
+      margin: 20px 0 0;
+      font-size: 16px;
+      color: #D1D5DB;
+      font-weight: 500;
+      max-width: 768px;
+    }
+
+    @media (min-width: 640px) {
+      .hero-desc { font-size: 18px; }
+    }
+
+    .contact-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 20px;
+      font-size: 13px;
+      color: #F3E8FF;
+      margin-top: 16px;
+    }
+
+    .contact-strip a {
+      color: inherit;
+      text-decoration: underline;
+      font-weight: 600;
+    }
+
+    .contact-strip a.linkedin-link { color: #D896FF; }
+    .contact-strip a:hover { color: #FFFFFF; }
+
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .hero-btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 24px;
+      border-radius: 8px;
+      background: #A100FF;
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 14px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 16px 32px rgba(161, 0, 255, 0.3);
+      transition: background-color 0.2s ease;
+    }
+
+    .hero-btn-primary:hover { background: #7500C0; }
+
+    .hero-btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 24px;
+      border-radius: 8px;
+      background: #FFFFFF;
+      color: #0A0A0E;
+      font-weight: 700;
+      font-size: 14px;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .hero-btn-secondary:hover { background: #F3F4F6; }
+
+    .hero-btn-tour {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 20px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .hero-btn-tour:hover { background: rgba(255, 255, 255, 0.2); }
+
+    .snapshot-card {
+      border-radius: 16px;
+      background: #151520;
+      border: 1px solid rgba(161, 0, 255, 0.45);
+      padding: 24px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5);
+    }
+
+    .snapshot-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .snapshot-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #C77DFF;
+    }
+
+    .snapshot-tag {
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #E9D5FF;
+    }
+
+    .snapshot-photo-box {
+      border-radius: 12px;
+      overflow: hidden;
+      background: #1D1030;
+      border: 1px solid rgba(161, 0, 255, 0.35);
+      height: 224px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .snapshot-photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s ease;
+    }
+
+    .snapshot-fallback {
+      width: 100%;
+      height: 100%;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+    }
+
+    .snapshot-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 14px;
+    }
+
+    .snapshot-item {
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .snapshot-item-label {
+      font-size: 12px;
+      color: #9CA3AF;
+    }
+
+    .snapshot-item-title {
+      font-weight: 700;
+      color: #FFFFFF;
+      margin-top: 2px;
+    }
+
+    .snapshot-item-sub {
+      font-size: 12px;
+      color: #E9D5FF;
+    }
+
+    /* Sections */
+    .section-light {
+      padding: 64px 0;
+      background: #FFFFFF;
+    }
+
+    .section-muted {
+      padding: 64px 0;
+      background: #F5F4F9;
+      border-top: 1px solid #E5E7EB;
+      border-bottom: 1px solid #E5E7EB;
+    }
+
+    .section-dark {
+      padding: 64px 0;
+      background: #09090D;
+      color: #FFFFFF;
+      border-top: 1px solid var(--border-dark);
+      border-bottom: 1px solid var(--border-dark);
+    }
+
+    @media (min-width: 640px) {
+      .section-light,
+      .section-muted,
+      .section-dark {
+        padding: 80px 0;
+      }
+    }
+
+    .section-kicker {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #A100FF;
+      margin: 0;
+    }
+
+    .section-heading {
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: #0A0A0E;
+      margin: 4px 0 0;
+    }
+
+    @media (min-width: 640px) {
+      .section-heading { font-size: 36px; }
+    }
+
+    .accent-bar {
+      width: 56px;
+      height: 6px;
+      background: #A100FF;
+      border-radius: 9999px;
+      margin-top: 16px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    @media (min-width: 1024px) {
+      .summary-grid { grid-template-columns: 4fr 8fr; }
+    }
+
+    .summary-body {
+      font-size: 16px;
+      color: #1F2937;
+      margin: 0 0 24px;
+    }
+
+    @media (min-width: 640px) {
+      .summary-body { font-size: 18px; }
+    }
+
+    .sector-box {
+      background: #F5F4F9;
+      border-radius: 12px;
+      padding: 20px;
+      border: 1px solid #E5E7EB;
+    }
+
+    .sector-label {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #7500C0;
+      margin-bottom: 12px;
+    }
+
+    .sector-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .sector-tag {
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      font-size: 13px;
+      font-weight: 600;
+      color: #1F2937;
+    }
+
+    /* Interactive 7-Stage Lifecycle Automation */
+    .lifecycle-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .lifecycle-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lifecycle-auto-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      background: #A100FF;
+      color: #FFFFFF;
+      border: 1px solid #C77DFF;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(161, 0, 255, 0.35);
+      transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .lifecycle-auto-btn:hover { background: #7500C0; }
+
+    .lifecycle-step-btn {
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #171722;
+      color: #E5E7EB;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .lifecycle-step-btn:hover { background: #262638; }
+
+    .lifecycle-tabs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      margin-top: 28px;
+    }
+
+    .lifecycle-tab {
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 800;
+      background: #171722;
+      color: #E5E7EB;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s ease;
+    }
+
+    .lifecycle-tab:hover {
+      border-color: rgba(161, 0, 255, 0.65);
+      background: #1E1A2E;
+    }
+
+    .lifecycle-tab.is-active {
+      background: #A100FF;
+      color: #FFFFFF;
+      border-color: #E0AAFF;
+      box-shadow: 0 10px 24px rgba(161, 0, 255, 0.4);
+      transform: translateY(-2px);
+    }
+
+    .lifecycle-card {
+      margin-top: 20px;
+      border-radius: 18px;
+      background: #151520;
+      border: 1px solid rgba(161, 0, 255, 0.45);
+      padding: 24px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45);
+    }
+
+    @media (min-width: 640px) {
+      .lifecycle-card { padding: 32px; }
+    }
+
+    .lifecycle-card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .lifecycle-kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .lifecycle-kpi-box {
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(161, 0, 255, 0.12);
+      border: 1px solid rgba(161, 0, 255, 0.35);
+    }
+
+    .lifecycle-kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #C77DFF;
+    }
+
+    .lifecycle-kpi-val {
+      font-size: 16px;
+      font-weight: 900;
+      color: #FFFFFF;
+      margin-top: 4px;
+    }
+
+    .lifecycle-keywords-wrap {
+      margin-top: 20px;
+    }
+
+    .lifecycle-keywords-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #D896FF;
+      margin-bottom: 10px;
+    }
+
+    .lifecycle-keywords-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .kw-btn {
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.07);
+      color: #F3E8FF;
+      border: 1px solid rgba(161, 0, 255, 0.4);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .kw-btn:hover,
+    .kw-btn.is-active {
+      background: #A100FF;
+      color: #FFFFFF;
+      border-color: #FFFFFF;
+      box-shadow: 0 6px 16px rgba(161, 0, 255, 0.4);
+    }
+
+    /* KPI Cards Section */
+    .kpi-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      margin-top: 36px;
+    }
+
+    @media (min-width: 640px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (min-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .kpi-card {
+      background: #FFFFFF;
+      border-radius: 14px;
+      padding: 24px;
+      border: 2px solid #E5E7EB;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .kpi-card:hover {
+      border-color: rgba(161, 0, 255, 0.55);
+      transform: translateY(-2px);
+    }
+
+    .kpi-card.is-narrating {
+      border-color: #A100FF;
+      background: #FAF5FF;
+      box-shadow: 0 14px 32px rgba(161, 0, 255, 0.2);
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #6B7280;
+    }
+
+    .kpi-value {
+      font-size: 32px;
+      font-weight: 900;
+    }
+
+    @media (min-width: 640px) {
+      .kpi-value { font-size: 36px; }
+    }
+
+    .kpi-desc {
+      font-size: 14px;
+      color: #374151;
+      margin: 8px 0 16px;
+    }
+
+    .kpi-narrate-btn {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      background: #F5F4F9;
+      color: #7500C0;
+      border: 1px solid rgba(161, 0, 255, 0.28);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .kpi-card:hover .kpi-narrate-btn,
+    .kpi-card.is-narrating .kpi-narrate-btn {
+      background: #A100FF;
+      color: #FFFFFF;
+      border-color: #A100FF;
+    }
+
+    /* Experience */
+    .exp-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      margin-top: 40px;
+    }
+
+    .exp-card-primary {
+      border-radius: 16px;
+      border: 2px solid rgba(161, 0, 255, 0.3);
+      background: #FAF9FC;
+      padding: 24px;
+    }
+
+    .exp-card-secondary {
+      border-radius: 16px;
+      border: 1px solid #E5E7EB;
+      background: #FFFFFF;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    @media (min-width: 640px) {
+      .exp-card-primary,
+      .exp-card-secondary { padding: 32px; }
+    }
+
+    .exp-head {
+      padding-bottom: 16px;
+      border-bottom: 1px solid #E5E7EB;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .exp-badge-purple {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #A100FF;
+      color: #FFFFFF;
+      margin-bottom: 8px;
+    }
+
+    .exp-badge-dark {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #0A0A0E;
+      color: #FFFFFF;
+      margin-bottom: 8px;
+    }
+
+    .exp-title {
+      font-size: 22px;
+      font-weight: 900;
+      color: #0A0A0E;
+      margin: 0;
+    }
+
+    .exp-loc {
+      font-size: 14px;
+      font-weight: 600;
+      color: #7500C0;
+      margin: 4px 0 0;
+    }
+
+    .exp-cols {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      margin-top: 20px;
+      font-size: 14px;
+      color: #374151;
+    }
+
+    @media (min-width: 768px) {
+      .exp-cols { grid-template-columns: 1fr 1fr; }
+    }
+
+    .exp-list {
+      margin: 0;
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Skills */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 32px;
+      margin-top: 40px;
+    }
+
+    @media (min-width: 1024px) {
+      .skills-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    .skill-panel {
+      background: #FFFFFF;
+      border-radius: 16px;
+      padding: 24px;
+      border: 1px solid #E5E7EB;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    @media (min-width: 640px) {
+      .skill-panel { padding: 32px; }
+    }
+
+    .skill-panel-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: #0A0A0E;
+      margin: 0 0 16px;
+    }
+
+    .dl-list {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 14px;
+    }
+
+    .dl-term {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #6B7280;
+    }
+
+    .dl-val {
+      margin: 2px 0 0;
+      font-weight: 600;
+      color: #111827;
+    }
+
+    .lang-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .lang-pill {
+      padding: 4px 12px;
+      border-radius: 8px;
+      background: rgba(161, 0, 255, 0.1);
+      color: #7500C0;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    /* Credentials */
+    .cred-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+
+    @media (min-width: 1024px) {
+      .cred-grid { grid-template-columns: 5fr 7fr; }
+    }
+
+    .cert-card {
+      background: #09090D;
+      color: #FFFFFF;
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    .edu-card {
+      background: #F5F4F9;
+      border-radius: 16px;
+      padding: 24px;
+      border: 1px solid #E5E7EB;
+    }
+
+    @media (min-width: 640px) {
+      .cert-card,
+      .edu-card { padding: 32px; }
+    }
+
+    .cert-box {
+      padding: 16px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .cert-status {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.2);
+      color: #6EE7B7;
+      border: 1px solid rgba(52, 211, 153, 0.3);
+    }
+
+    .edu-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 14px;
+    }
+
+    .edu-item {
+      padding: 16px;
+      border-radius: 12px;
+      background: #FFFFFF;
+      border: 1px solid #E5E7EB;
+    }
+
+    /* Footer */
+    .site-footer {
+      background: #09090D;
+      color: #FFFFFF;
+      border-top: 1px solid var(--border-dark);
+      padding: 48px 0;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    @media (min-width: 1024px) {
+      .footer-inner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .footer-kicker {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #C77DFF;
+    }
+
+    .footer-contact {
+      font-size: 14px;
+      color: #D1D5DB;
+      margin: 6px 0 0;
+    }
+
+    .footer-contact a {
+      color: #FFFFFF;
+      text-decoration: underline;
+      font-weight: 600;
+    }
+
+    .footer-sub {
+      font-size: 12px;
+      color: #9CA3AF;
+      margin: 6px 0 0;
+    }
+
+    .footer-sub a {
+      color: #D896FF;
+      text-decoration: underline;
+      font-weight: 600;
+    }
+
+    .footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .footer-view-btn {
+      padding: 10px 16px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+    }
+
+    .footer-view-btn:hover { background: rgba(255, 255, 255, 0.2); }
+
+    .footer-dl-btn {
+      padding: 10px 20px;
+      border-radius: 8px;
+      background: #A100FF;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(161, 0, 255, 0.3);
+    }
+
+    .footer-dl-btn:hover { background: #7500C0; }
+
+    /* CV Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.78);
+      padding: 16px;
+    }
+
+    .modal-backdrop.is-open { display: flex; }
+
+    .modal-dialog {
+      background: #FFFFFF;
+      color: #0A0A0E;
+      border-radius: 16px;
+      max-width: 896px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+      border: 1px solid #E5E7EB;
+    }
+
+    .modal-top {
+      position: sticky;
+      top: 0;
+      background: #FFFFFF;
+      border-bottom: 1px solid #E5E7EB;
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 10;
+    }
+
+    .modal-body {
+      padding: 24px 32px;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .modal-sec-title {
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #A100FF;
+      margin: 18px 0 6px;
+    }
+
+    .modal-two-col {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .modal-two-col { grid-template-columns: 1fr 1fr; }
+    }
+
+    /* Toast */
+    .toast-banner {
+      position: fixed;
+      bottom: 118px;
+      right: 16px;
+      z-index: 50;
+      display: none;
+      max-width: 320px;
+      border-radius: 12px;
+      background: #09090D;
+      color: #FFFFFF;
+      border: 1px solid #A100FF;
+      padding: 10px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .toast-banner.is-visible { display: block; }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+
+    @media print {
+      .site-header,
+      .voice-bar,
+      .caption-bar,
+      .presenter-widget,
+      .toast-banner {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP ENTERPRISE HEADER & AUTOMATION TOOLBAR -->
+  <header class="site-header">
+    <div class="container">
+      <!-- Primary Navigation Bar -->
+      <div class="header-main">
+        <!-- Brand / Identity -->
+        <a href="#top" class="brand-link">
+          <div class="brand-mark">V</div>
+          <div>
+            <div class="brand-title">
+              <span>VIJAY</span>
+              <span style="color: #C77DFF; font-weight: 900;">&gt;</span>
+            </div>
+            <div class="brand-sub" data-i18n="headerSub">
+              ERP Implementation Engineer | Cloud ERP Solutions
+            </div>
+          </div>
+        </a>
+
+        <!-- Section Links -->
+        <nav class="nav-links" aria-label="Primary Navigation">
+          <a href="#summary" data-i18n="navSummary">Summary</a>
+          <a href="#lifecycle" data-i18n="navLifecycle">Lifecycle</a>
+          <a href="#achievements" data-i18n="navImpact">Achievements</a>
+          <a href="#experience" data-i18n="navExperience">Experience</a>
+          <a href="#skills" data-i18n="navSkills">Skills</a>
+          <a href="#credentials" data-i18n="navCredentials">Education</a>
+          <a href="#contact" data-i18n="navContact">Contact</a>
+        </nav>
+
+        <!-- Primary Action Controls -->
+        <div class="header-actions">
+          <!-- Language Selector -->
+          <label for="languageSelect" class="sr-only">Language</label>
+          <select id="languageSelect" aria-label="Select Language" class="lang-select">
+            <option value="en">English (EN)</option>
+            <option value="ta">தமிழ் (TA)</option>
+            <option value="te">తెలుగు (TE)</option>
+            <option value="hi">हिन्दी (HI)</option>
+            <option value="mr">मराठी (MR)</option>
+            <option value="kn">ಕನ್ನಡ (KN)</option>
+            <option value="ml">മലയാളം (ML)</option>
+            <option value="bn">বাংলা (BN)</option>
+            <option value="es">Español (ES)</option>
+            <option value="fr">Français (FR)</option>
+            <option value="de">Deutsch (DE)</option>
+            <option value="ja">日本語 (JA)</option>
+            <option value="ar">العربية (AR)</option>
+          </select>
+
+          <!-- Voice Command Button -->
+          <button id="voiceListenBtn" type="button" title="Voice Command Recognition" class="btn-dark">
+            <span id="micStatusDot" style="width: 8px; height: 8px; border-radius: 9999px; background: #34D399; display: inline-block;"></span>
+            <span class="action-label-md" data-i18n="voiceBtn">Voice Cmd</span>
+          </button>
+
+          <!-- First-Person Narration Toggle -->
+          <button id="narrationBtn" type="button" title="First-Person AI Narration" class="btn-narrate">
+            <span>🎙️</span>
+            <span id="narrationBtnText" class="action-label-md" data-i18n="narrateBtn">Narrate</span>
+          </button>
+
+          <!-- View CV -->
+          <button id="topViewCvBtn" type="button" class="btn-ghost-light" data-i18n="viewCv">
+            View CV
+          </button>
+
+          <!-- Download CV -->
+          <button id="topDownloadCvBtn" type="button" class="btn-primary" data-i18n="downloadCv">
+            Download CV
+          </button>
+        </div>
+      </div>
+
+      <!-- Secondary Full Automation & Offline Export Bar -->
+      <div class="header-subbar">
+        <div class="subbar-group">
+          <button id="autoTourToggleBtn" type="button" class="pill-tour">
+            <span id="autoTourIcon">▶</span>
+            <span id="autoTourText" data-i18n="startTour">Start Full Auto-Tour</span>
+          </button>
+
+          <button id="stopAllSpeechBtn" type="button" class="pill-stop">
+            <span>⏹</span>
+            <span data-i18n="stopBtn">Stop</span>
+          </button>
+
+          <label class="pill-speed">
+            <span data-i18n="speedLabel">Speed:</span>
+            <select id="paceSelect">
+              <option value="0.8" style="background: #151520;">0.8x</option>
+              <option value="1" selected style="background: #151520;">1.0x</option>
+              <option value="1.25" style="background: #151520;">1.25x</option>
+              <option value="1.5" style="background: #151520;">1.5x</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="subbar-group">
+          <button id="saveOfflineHtmlBtn" type="button" class="pill-offline" data-i18n="saveOfflineBtn">
+            Save Offline HTML
+          </button>
+          <span id="liveStatusText" class="status-note">
+            Finalized Offline Website • Zero External Network Calls
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- VOICE COMMAND QUICK CHIPS BAR -->
+  <div class="voice-bar">
+    <div class="container voice-bar-inner">
+      <span class="voice-label" data-i18n="cmdBarLabel">
+        Voice Commands (Speak or Click):
+      </span>
+      <div class="voice-chips">
+        <button type="button" data-voice="start tour" class="voice-chip primary-chip">Start Full Tour</button>
+        <button type="button" data-voice="play lifecycle" class="voice-chip">Auto-Play 7 Lifecycle Stages</button>
+        <button type="button" data-voice="narrate kpis" class="voice-chip">Narrate KPIs</button>
+        <button type="button" data-voice="go to experience" class="voice-chip">Experience</button>
+        <button type="button" data-voice="skills" class="voice-chip">Skills</button>
+        <button type="button" data-voice="education" class="voice-chip">Education</button>
+        <button type="button" data-voice="download cv" class="voice-chip">Download CV</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIVE CAPTIONS & FIRST-PERSON SYNC BAR -->
+  <div id="captionBar" class="caption-bar">
+    <div class="container caption-inner">
+      <div class="caption-main">
+        <span id="captionStatusTag" class="caption-tag">
+          LIVE CAPTIONS
+        </span>
+        <p id="captionText" class="caption-text">
+          Click "Start Full Auto-Tour" or any Lifecycle / KPI / Keyword button to hear my first-person ("I" / "my") AI narration.
+        </p>
+      </div>
+      <div class="caption-nav">
+        <button id="prevChapterBtn" type="button">‹ Prev</button>
+        <button id="nextChapterBtn" type="button">Next ›</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIXED / PINNED REAL-TIME SPEAKING AI PRESENTER WIDGET -->
+  <aside id="fixedPresenterWidget" aria-label="Vijay Speaking Representation" class="presenter-widget">
+    <div class="presenter-header">
+      <div class="presenter-header-left">
+        <span id="presenterLiveDot" style="width: 10px; height: 10px; border-radius: 9999px; background: #9CA3AF; flex-shrink: 0;"></span>
+        <span class="presenter-badge" data-i18n="presenterBadge">
+          Vijay • 1st-Person AI Presenter
+        </span>
+      </div>
+      <button id="togglePresenterCompactBtn" type="button" title="Toggle Presenter Size" class="presenter-minimize">
+        —
+      </button>
+    </div>
+
+    <div id="presenterBody" class="presenter-body">
+      <!-- Fixed Portrait Frame + Real-Time Speaking Canvas Overlay -->
+      <div id="presenterRing" class="presenter-ring">
+        <div class="presenter-frame">
+          <img
+            id="presenterPhotoImg"
+            src="Vijay Profile (1).png"
+            alt="Vijay in dark navy suit, white shirt, and navy tie"
+            onerror="if (!this.dataset.fb1) { this.dataset.fb1 = '1'; this.src = 'Vijay Profile_2.png'; } else if (!this.dataset.fb2) { this.dataset.fb2 = '1'; this.src = 'Vijay Profile.png'; } else if (!this.dataset.fb3) { this.dataset.fb3 = '1'; this.src = 'vv_6.png'; } else if (!this.dataset.fb4) { this.dataset.fb4 = '1'; this.src = 'vv_5.png'; } else { this.style.display='none'; document.getElementById('presenterFallbackSvg').style.display='block'; }"
+            style="object-position: 50% 18%;"
+          />
+          <!-- Self-contained offline SVG portrait fallback -->
+          <svg id="presenterFallbackSvg" style="display: none;" viewBox="0 0 120 120" role="img" aria-label="Vijay Portrait">
+            <rect width="120" height="120" fill="#23123A"></rect>
+            <circle cx="60" cy="46" r="21" fill="#D6A584"></circle>
+            <path d="M36 40 C38 22, 82 22, 84 40 C78 30, 42 30, 36 40 Z" fill="#141118"></path>
+            <path d="M44 52 Q60 60 76 52" fill="none" stroke="#3B2319" stroke-width="2.5" stroke-linecap="round"></path>
+            <path d="M24 114 C28 84, 44 74, 60 74 C76 74, 92 84, 96 114 Z" fill="#1E294B"></path>
+            <polygon points="55,75 65,75 62,102 60,108 58,102" fill="#A100FF"></polygon>
+          </svg>
+          <!-- Real-time Canvas Speech Pulse & Mouth Overlay -->
+          <canvas id="speechOverlayCanvas" width="78" height="78"></canvas>
+        </div>
+      </div>
+
+      <!-- Presenter Info, View Toggle & Equalizer -->
+      <div class="presenter-meta">
+        <div class="presenter-name">Vijay</div>
+        <div class="presenter-role">ERP Implementation Engineer</div>
+        <div id="presenterChapterLabel" class="presenter-chapter">
+          Ready for 1st-Person AI Narration
+        </div>
+
+        <!-- Portrait vs. Suit View Switcher -->
+        <div class="presenter-modes" role="group" aria-label="Profile Photo View Mode">
+          <button id="viewPortraitBtn" type="button" class="mode-btn active">
+            Portrait
+          </button>
+          <button id="viewStandingBtn" type="button" class="mode-btn inactive">
+            Suit
+          </button>
+        </div>
+
+        <!-- Real-time Equalizer Bars -->
+        <div id="presenterWave" class="presenter-wave wave-idle" aria-hidden="true">
+          <span class="wave-bar" style="background: #C77DFF;"></span>
+          <span class="wave-bar" style="background: #A100FF;"></span>
+          <span class="wave-bar" style="background: #E0AAFF;"></span>
+          <span class="wave-bar" style="background: #A100FF;"></span>
+          <span class="wave-bar" style="background: #C77DFF;"></span>
+          <span class="wave-bar" style="background: #E0AAFF;"></span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main id="top">
+    <!-- HERO SECTION -->
+    <section class="hero-section acn-grid-dark">
+      <div class="hero-glow-top"></div>
+      <div class="hero-glow-bottom"></div>
+
+      <div class="container hero-grid">
+        <div>
+          <div class="hero-kicker">
+            <span style="width: 8px; height: 8px; border-radius: 9999px; background: #A100FF; display: inline-block;"></span>
+            <span data-i18n="heroKicker">Enterprise ERP &amp; Cloud Solutions</span>
+          </div>
+
+          <h1 class="hero-title">
+            <span style="display: block; color: #FFFFFF;">VIJAY</span>
+            <span class="hero-title-accent" data-i18n="heroTitle">
+              ERP Implementation Engineer
+            </span>
+          </h1>
+
+          <p class="hero-desc">
+            <strong style="color: #FFFFFF;">Cloud ERP Solutions | 4+ Years</strong> —
+            <span data-i18n="heroDesc">
+              End-to-End ERP Implementation Lifecycle, CXO Engagement, Solution Consulting, User Training &amp; Go-Live Support across Construction, EPC, Infrastructure, Manufacturing, Solar, Railway &amp; Real Estate for India.
+            </span>
+          </p>
+
+          <!-- Direct Contact Strip Grounded in Resume -->
+          <div class="contact-strip">
+            <a href="tel:+918056144840">📞 +91 8056144840</a>
+            <a href="mailto:vijayissac419@gmail.com">✉️ vijayissac419@gmail.com</a>
+            <span>📍 No: 22, Saint Xavier Street, George Town, Chennai, India</span>
+            <a href="https://www.linkedin.com/in/vijay-%F0%9F%8E%96%EF%B8%8F%F0%9F%92%BC-573233314" target="_blank" rel="noopener noreferrer" class="linkedin-link">LinkedIn Profile</a>
+          </div>
+
+          <!-- Hero CTAs -->
+          <div class="hero-cta-row">
+            <button id="heroDownloadBtn" type="button" class="hero-btn-primary">
+              <span>↓</span>
+              <span data-i18n="downloadCv">Download CV</span>
+            </button>
+
+            <button id="heroViewBtn" type="button" class="hero-btn-secondary">
+              <span data-i18n="viewCv">View CV</span>
+            </button>
+
+            <button id="heroStartTourBtn" type="button" class="hero-btn-tour">
+              <span>▶</span>
+              <span data-i18n="startTour">Start Full Auto-Tour</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Highlight Card: Resume Snapshot with Vijay Profile (1).png -->
+        <div class="reveal-section is-visible">
+          <div class="snapshot-card">
+            <div class="snapshot-header">
+              <div class="snapshot-title" data-i18n="snapshotTitle">
+                Resume At A Glance
+              </div>
+              <span class="snapshot-tag">Vijay Profile</span>
+            </div>
+            <div class="snapshot-photo-box">
+              <img
+                id="heroStandingPhotoImg"
+                src="Vijay Profile (1).png"
+                alt="Vijay — ERP Implementation Engineer in dark navy suit"
+                onerror="if (!this.dataset.fb1) { this.dataset.fb1 = '1'; this.src = 'Vijay Profile_2.png'; } else if (!this.dataset.fb2) { this.dataset.fb2 = '1'; this.src = 'Vijay Profile.png'; } else if (!this.dataset.fb3) { this.dataset.fb3 = '1'; this.src = 'vv_6.png'; } else if (!this.dataset.fb4) { this.dataset.fb4 = '1'; this.src = 'vv_5.png'; } else { this.style.display='none'; document.getElementById('heroProfileFallback').style.display='flex'; }"
+                style="object-position: 50% 22%;"
+              />
+              <div id="heroProfileFallback" class="snapshot-fallback">
+                <div style="width: 48px; height: 48px; border-radius: 9999px; background: rgba(161, 0, 255, 0.25); border: 1px solid rgba(161, 0, 255, 0.5); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 18px; color: #E5B8FF;">V</div>
+                <div style="font-size: 12px; font-weight: 700; color: #FFFFFF; margin-top: 8px;">VIJAY</div>
+                <div style="font-size: 11px; color: #E9D5FF;">ERP Implementation Engineer | Cloud ERP Solutions | 4+ Years</div>
+              </div>
+            </div>
+            <div class="snapshot-list">
+              <div class="snapshot-item">
+                <div class="snapshot-item-label">Current Role</div>
+                <div class="snapshot-item-title">Implementation Engineer</div>
+                <div class="snapshot-item-sub">IT Aakash Strategic ERP Pvt Ltd [Mumbai, Maharashtra] • Aug 18, 2025 – Present</div>
+              </div>
+              <div class="snapshot-item">
+                <div class="snapshot-item-label">Previous Role</div>
+                <div class="snapshot-item-title">ERP Jr. Implementation Executive</div>
+                <div class="snapshot-item-sub">NWAY Technologies Pvt Ltd [Indore, Madhya Pradesh] • Aug 14, 2022 – Aug 14, 2025</div>
+              </div>
+              <div class="snapshot-item">
+                <div class="snapshot-item-label">Spoken Languages</div>
+                <div class="snapshot-item-title" style="font-weight: 600;">English, Tamil, Telugu, Hindi</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROFESSIONAL SUMMARY SECTION -->
+    <section id="summary" class="section-light reveal-section is-visible">
+      <div class="container summary-grid">
+        <div>
+          <p class="section-kicker" data-i18n="summaryKicker">
+            Executive Profile
+          </p>
+          <h2 class="section-heading" data-i18n="summaryHeading">
+            Professional Summary
+          </h2>
+          <div class="accent-bar"></div>
+        </div>
+
+        <div>
+          <p id="summaryText" class="summary-body" data-i18n="summaryBody">
+            ERP Implementation Professional with 4+ years of experience in ERP, SaaS, and Cloud-based solutions, successfully delivered Implementation responsibilities. Skilled in the complete Implementation Lifecycle and support Lead Generation, CXO Engagement, Product Demonstrations, Solution Consulting, Negotiation, and Deal Closure, along with end-to-end ERP Implementation, User Training, and Go-Live Support. Achieved 3+ Crore in revenue and successfully deployed 2+ consultants through Staff Augmentation. Strong expertise in client relationship management.
+          </p>
+
+          <div class="sector-box">
+            <div class="sector-label" data-i18n="industryLabel">
+              End-to-End ERP Implementation Lifecycle Across India
+            </div>
+            <div class="sector-tags">
+              <span class="sector-tag">Construction</span>
+              <span class="sector-tag">EPC</span>
+              <span class="sector-tag">Infrastructure</span>
+              <span class="sector-tag">Manufacturing</span>
+              <span class="sector-tag">Solar</span>
+              <span class="sector-tag">Railway</span>
+              <span class="sector-tag">Real Estate</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7-STAGE INTERACTIVE ERP DELIVERY LIFECYCLE WITH BUTTON-BY-BUTTON AI AUTOMATION -->
+    <section id="lifecycle" class="section-dark acn-grid-dark reveal-section is-visible">
+      <div class="container">
+        <div class="lifecycle-topbar">
+          <div>
+            <p class="section-kicker" style="color: #C77DFF;" data-i18n="lifecycleKicker">
+              ERP Delivery Lifecycle • Button-by-Button AI Automation
+            </p>
+            <h2 class="section-heading" style="color: #FFFFFF;" data-i18n="lifecycleHeading">
+              Discover → Design → Build → Test → Deploy → Support → Optimize
+            </h2>
+          </div>
+
+          <div class="lifecycle-controls">
+            <button id="lifecycleAutoPlayBtn" type="button" class="lifecycle-auto-btn">
+              <span id="lifecycleAutoIcon">▶</span>
+              <span id="lifecycleAutoText" data-i18n="autoPlayStages">Auto-Play All 7 Stages</span>
+            </button>
+            <button id="lifecycleNarrateCurrentBtn" type="button" class="lifecycle-step-btn">
+              🎙️ Narrate Stage
+            </button>
+          </div>
+        </div>
+
+        <!-- 7 Phase Buttons -->
+        <div id="lifecycleStageTabs" class="lifecycle-tabs-grid" role="tablist" aria-label="ERP Delivery Lifecycle Phases">
+          <button type="button" data-stage="0" class="lifecycle-tab is-active">01 • DISCOVER</button>
+          <button type="button" data-stage="1" class="lifecycle-tab">02 • DESIGN</button>
+          <button type="button" data-stage="2" class="lifecycle-tab">03 • BUILD</button>
+          <button type="button" data-stage="3" class="lifecycle-tab">04 • TEST</button>
+          <button type="button" data-stage="4" class="lifecycle-tab">05 • DEPLOY</button>
+          <button type="button" data-stage="5" class="lifecycle-tab">06 • SUPPORT</button>
+          <button type="button" data-stage="6" class="lifecycle-tab">07 • OPTIMIZE</button>
+        </div>
+
+        <!-- Stage Details, KPIs & Clickable Keywords Panel -->
+        <div id="lifecycleDetailCard" class="lifecycle-card">
+          <div class="lifecycle-card-header">
+            <div>
+              <div id="lifecycleStageCode" style="font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #C77DFF;">01 • DISCOVER</div>
+              <h3 id="lifecycleStageSubtitle" style="margin: 6px 0 0; font-size: 24px; font-weight: 900; color: #FFFFFF;">Discovery, CXO Engagement &amp; Business Blueprinting</h3>
+              <p id="lifecycleStageDesc" style="margin: 10px 0 0; font-size: 15px; color: #E5E7EB; max-width: 860px;">
+                Stakeholder discovery, commercial proposals, ROI alignment, Fit-GAP workshops, and re-engineered to-be workflows.
+              </p>
+            </div>
+            <div style="display: flex; gap: 8px; flex-shrink: 0;">
+              <button id="stagePrevBtn" type="button" class="lifecycle-step-btn">‹ Prev Stage</button>
+              <button id="stageNextBtn" type="button" class="lifecycle-step-btn">Next Stage ›</button>
+            </div>
+          </div>
+
+          <!-- Dedicated Stage KPIs -->
+          <div id="lifecycleStageKpis" class="lifecycle-kpi-strip"></div>
+
+          <!-- Interactive Clickable Keyword Buttons -->
+          <div class="lifecycle-keywords-wrap">
+            <div class="lifecycle-keywords-title">
+              Core Stage Keywords (Click Any Keyword for Instant AI Explanation):
+            </div>
+            <div id="lifecycleStageKeywords" class="lifecycle-keywords-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KEY ACHIEVEMENTS & CLICKABLE KPI COUNTERS -->
+    <section id="achievements" class="section-muted acn-grid-light reveal-section is-visible">
+      <div class="container">
+        <div class="kpi-header-row">
+          <div>
+            <p class="section-kicker" data-i18n="achKicker">
+              Key Achievements &amp; KPIs
+            </p>
+            <h2 class="section-heading" data-i18n="achHeading">
+              Revenue, Go-Live &amp; Delivery Impact
+            </h2>
+          </div>
+
+          <button id="autoNarrateKpisBtn" type="button" class="btn-primary" style="padding: 10px 16px; border-radius: 10px;">
+            <span>🎙️</span>
+            <span data-i18n="narrateAllKpis">Auto-Narrate All KPIs</span>
+          </button>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card acn-card" data-kpi-idx="0" role="button" tabindex="0">
+            <div>
+              <div class="kpi-top">
+                <span class="kpi-sub">Strategic ERP India (2025-2026)</span>
+                <span class="acn-arrow"></span>
+              </div>
+              <div class="kpi-value" style="color: #A100FF;">
+                ₹<span class="kpi-counter" data-target="1">1</span> Cr
+              </div>
+              <p class="kpi-desc" data-i18n="achCard1">
+                Generated 1 Crore in revenue at Strategic ERP India (2025-2026) through enterprise ERP software sales and Implementation go-live.
+              </p>
+            </div>
+            <button type="button" class="kpi-narrate-btn" data-kpi-btn="0">🎙️ Narrate KPI</button>
+          </div>
+
+          <div class="kpi-card acn-card" data-kpi-idx="1" role="button" tabindex="0">
+            <div>
+              <div class="kpi-top">
+                <span class="kpi-sub">Nway ERP Technologies</span>
+                <span class="acn-arrow"></span>
+              </div>
+              <div class="kpi-value" style="color: #0A0A0E;">
+                ₹<span class="kpi-counter" data-target="2">2</span> Cr
+              </div>
+              <p class="kpi-desc" data-i18n="achCard2">
+                Delivered 2 Crore in go-live revenue at Nway ERP Technologies by driving new business acquisition and client relationships.
+              </p>
+            </div>
+            <button type="button" class="kpi-narrate-btn" data-kpi-btn="1">🎙️ Narrate KPI</button>
+          </div>
+
+          <div class="kpi-card acn-card" data-kpi-idx="2" role="button" tabindex="0">
+            <div>
+              <div class="kpi-top">
+                <span class="kpi-sub">Go-Live &amp; ERP Training</span>
+                <span class="acn-arrow"></span>
+              </div>
+              <div class="kpi-value" style="color: #7500C0;">
+                ₹<span class="kpi-counter" data-target="3">3</span>+ Cr
+              </div>
+              <p class="kpi-desc" data-i18n="achCard3">
+                Achieved a combined go-live revenue of over 3 Crore across ERP Training, consistently exceeding business growth objectives.
+              </p>
+            </div>
+            <button type="button" class="kpi-narrate-btn" data-kpi-btn="2">🎙️ Narrate KPI</button>
+          </div>
+
+          <div class="kpi-card acn-card" data-kpi-idx="3" role="button" tabindex="0">
+            <div>
+              <div class="kpi-top">
+                <span class="kpi-sub">Augmentation &amp; Managed Deals</span>
+                <span class="acn-arrow"></span>
+              </div>
+              <div class="kpi-value" style="color: #0A0A0E;">
+                <span class="kpi-counter" data-target="4">4</span>+ Yrs
+              </div>
+              <p class="kpi-desc" data-i18n="achCard4">
+                4+ years ERP experience, deployed 2+ consultants through Staff Augmentation, and closed 4+ Managed Service deals.
+              </p>
+            </div>
+            <button type="button" class="kpi-narrate-btn" data-kpi-btn="3">🎙️ Narrate KPI</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROFESSIONAL EXPERIENCE SECTION -->
+    <section id="experience" class="section-light reveal-section is-visible">
+      <div class="container">
+        <div>
+          <p class="section-kicker" data-i18n="expKicker">
+            Professional Experience
+          </p>
+          <h2 class="section-heading" data-i18n="expHeading">
+            Enterprise Implementation Roles
+          </h2>
+        </div>
+
+        <div class="exp-stack">
+          <!-- Role 1 -->
+          <article class="exp-card-primary">
+            <div class="exp-head">
+              <div>
+                <span class="exp-badge-purple">
+                  August 18, 2025 – Present
+                </span>
+                <h3 class="exp-title">
+                  Implementation Engineer — IT Aakash Strategic ERP Pvt Ltd
+                </h3>
+                <p class="exp-loc">[Mumbai, Maharashtra]</p>
+              </div>
+              <button type="button" id="narrateRole1Btn" class="btn-primary" style="font-size: 11px; padding: 8px 12px;">
+                🎙️ Narrate Role
+              </button>
+            </div>
+
+            <div class="exp-cols">
+              <ul class="exp-list">
+                <li><strong>End-to-End ERP Implementation Lifecycle:</strong> Delivered across Construction, EPC, Infrastructure, Manufacturing, Solar, Railway, &amp; Real Estate for India.</li>
+                <li><strong>Blueprinting &amp; Process Re-engineering:</strong> Business Blueprinting, Requirement Gathering, GAP Analysis, Fit-GAP Workshops &amp; Business Process Re-engineering aligned with global ERP standards.</li>
+                <li><strong>Configuration &amp; Governance:</strong> ERP Functional Configuration, Solution Design, Role-Based Access Control (RBAC) &amp; Process Automation.</li>
+                <li><strong>SAP PS &amp; MM Equivalents:</strong> Project Planning, WBS Structure, Budgeting, Cost Control, Milestone Tracking &amp; Project Monitoring (SAP PS equivalent); Procurement, Vendor Management, Inventory Control, Material Planning &amp; Warehouse Operations (MM equivalent).</li>
+                <li><strong>SAP FI &amp; SD Equivalents:</strong> Finance, General Ledger, Accounts Payable/Receivable, Budgeting, Costing &amp; Contractor Billing Integration (SAP FI equivalent); Sales Operations, CRM Workflows, Order Management, Client Billing &amp; Invoice Processing (SAP SD equivalent).</li>
+              </ul>
+              <ul class="exp-list">
+                <li><strong>Database &amp; Master Data:</strong> Hands-on experience in DB, SQL Queries, Data Extraction, Data Validation &amp; Master Data Governance.</li>
+                <li><strong>Reporting &amp; Analytics:</strong> JasperSoft Studio for MIS Reports, Dashboard Development &amp; Business Analytics.</li>
+                <li><strong>Technical Coordination:</strong> Java Programming (basic integration understanding), ERP Interfaces &amp; Custom Functional Enhancements coordination with technical teams.</li>
+                <li><strong>Testing &amp; Go-Live Stability:</strong> Proven experience in UAT, SIT, Regression Testing, Defect Tracking, Go-Live Readiness &amp; Hypercare Support ensuring stable production systems.</li>
+                <li><strong>Cutover, Training &amp; Delivery Lifecycle:</strong> Cutover Planning, Upgradation Management, End-User Training, SOP Documentation &amp; ERP Delivery Lifecycle (Discover -&gt; Design -&gt; Build -&gt; Test -&gt; Deploy -&gt; Support -&gt; Optimize).</li>
+              </ul>
+            </div>
+          </article>
+
+          <!-- Role 2 -->
+          <article class="exp-card-secondary">
+            <div class="exp-head">
+              <div>
+                <span class="exp-badge-dark">
+                  August 14, 2022 – August 14, 2025
+                </span>
+                <h3 class="exp-title">
+                  ERP Jr. Implementation Executive — NWAY Technologies Pvt Ltd
+                </h3>
+                <p class="exp-loc">[Indore, Madhya Pradesh]</p>
+              </div>
+              <button type="button" id="narrateRole2Btn" class="btn-dark" style="font-size: 11px; padding: 8px 12px;">
+                🎙️ Narrate Role
+              </button>
+            </div>
+
+            <div class="exp-cols">
+              <ul class="exp-list">
+                <li><strong>Core Modules Managed:</strong> Delivered end-to-end implementation across various domains by managing core modules of NWAY ERP, PPM and CRM, RMC Plants &amp; Machinery, CHRM, Capital Accounts, Weighbridge EXE software.</li>
+                <li><strong>Core Competencies:</strong> ERP &amp; SaaS Solution, B2B Lead Generation, Full Sales Cycle Management, CXO &amp; Decision-Maker Engagement, Revenue &amp; Pipeline Management, Commercial Proposals &amp; Negotiations, Pre-Sales &amp; ROI Presentations, Full implementation lifecycle Management.</li>
+                <li><strong>Practice &amp; Onboarding:</strong> Led the ERP practice managing the full sales cycle from discovery and demos to proposal and client onboarding.</li>
+              </ul>
+              <ul class="exp-list">
+                <li><strong>Executive Engagement &amp; Managed Services:</strong> Engaged CXOs, Directors, and Functional Heads to map business challenges to the right ERP solution. Closed 4+ Managed Service deals, securing recurring revenue and long-term client partnerships.</li>
+                <li><strong>Multi-Domain Delivery:</strong> End-to-End ERP Implementation Lifecycle across Construction, EPC, Infrastructure, Manufacturing, Solar, Railway, &amp; Real Estate for India.</li>
+                <li><strong>Training &amp; Ticket Support:</strong> Delivered comprehensive training sessions, KT, and Q&amp;A sessions to clients, enhancing user adoption and operational efficiency; managed client tickets efficiently with timely solutions and high customer satisfaction.</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SKILLS SECTION -->
+    <section id="skills" class="section-muted acn-grid-light reveal-section is-visible">
+      <div class="container">
+        <div>
+          <p class="section-kicker" data-i18n="skillsKicker">
+            Technical &amp; Non-Tech Skills
+          </p>
+          <h2 class="section-heading" data-i18n="skillsHeading">
+            Platform, Programming &amp; Office Capabilities
+          </h2>
+        </div>
+
+        <div class="skills-grid">
+          <div class="skill-panel">
+            <h3 class="skill-panel-title" data-i18n="techHeading">Technical Skills</h3>
+            <dl class="dl-list">
+              <div>
+                <dt class="dl-term">Programming Languages</dt>
+                <dd class="dl-val">Java, Python</dd>
+              </div>
+              <div>
+                <dt class="dl-term">Web Technologies</dt>
+                <dd class="dl-val">HTML</dd>
+              </div>
+              <div>
+                <dt class="dl-term">Database</dt>
+                <dd class="dl-val">PostgreSQL</dd>
+              </div>
+              <div>
+                <dt class="dl-term">Development Tools</dt>
+                <dd class="dl-val">Jupyter Notebook, VS Code</dd>
+              </div>
+              <div>
+                <dt class="dl-term">Version Control</dt>
+                <dd class="dl-val">Git, GitHub</dd>
+              </div>
+              <div>
+                <dt class="dl-term">Other Technologies</dt>
+                <dd class="dl-val">API Integration, SAP S/4HANA, ERP</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="skill-panel">
+            <div style="margin-bottom: 20px;">
+              <h3 class="skill-panel-title" data-i18n="nonTechHeading">Non-Tech Skills &amp; Office 365</h3>
+              <dl class="dl-list">
+                <div>
+                  <dt class="dl-term">Communication</dt>
+                  <dd class="dl-val">Verbal &amp; Written</dd>
+                </div>
+                <div>
+                  <dt class="dl-term">Office Tools &amp; Microsoft Office 365</dt>
+                  <dd class="dl-val">
+                    MS Word (Document Preparation), Excel (VLOOKUP, HLOOKUP, XLOOKUP, Pivot Tables, IF Functions, Data Cleaning), PowerPoint (Management Presentations &amp; Kick-off Meetings), Outlook (Email Communication &amp; Meeting Scheduling), Microsoft Office 365.
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            <div>
+              <h4 class="dl-term" style="color: #7500C0; margin: 0;">Languages</h4>
+              <div class="lang-pills">
+                <span class="lang-pill">English</span>
+                <span class="lang-pill">Tamil</span>
+                <span class="lang-pill">Telugu</span>
+                <span class="lang-pill">Hindi</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CERTIFICATIONS & EDUCATION -->
+    <section id="credentials" class="section-light reveal-section is-visible">
+      <div class="container cred-grid">
+        <div class="cert-card">
+          <p class="section-kicker" style="color: #C77DFF;" data-i18n="certKicker">Certifications</p>
+          <h2 class="section-heading" style="color: #FFFFFF; margin-bottom: 20px;" data-i18n="certHeading">Certifications</h2>
+          <div class="cert-box">
+            <div style="font-weight: 700; font-size: 16px; color: #FFFFFF;">ERP Certification</div>
+            <div style="font-size: 14px; color: #E9D5FF; margin-top: 4px;">NWAY Technologies Pvt Ltd [Indore, Madhya Pradesh].</div>
+            <span class="cert-status">
+              Completed
+            </span>
+          </div>
+        </div>
+
+        <div class="edu-card">
+          <p class="section-kicker" data-i18n="eduKicker">Education</p>
+          <h2 class="section-heading" style="margin-bottom: 20px;" data-i18n="eduHeading">Education</h2>
+          <div class="edu-list">
+            <div class="edu-item">
+              <div style="font-weight: 700; color: #111827;">Bachelor of Engineering / Computer Science [2018-2022]</div>
+              <div style="color: #4B5563; margin-top: 2px;">Anna University, Gojan School of Business and Technology.</div>
+            </div>
+            <div class="edu-item">
+              <div style="font-weight: 700; color: #111827;">Higher Secondary Certificate / Computer Science [2017-2018]</div>
+              <div style="color: #4B5563; margin-top: 2px;">The Muthialpet Higher Secondary School.</div>
+            </div>
+            <div class="edu-item">
+              <div style="font-weight: 700; color: #111827;">Secondary School Certificate [2015-2016]</div>
+              <div style="color: #4B5563; margin-top: 2px;">The Muthialpet Higher Secondary School.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT & DIRECT CV FOOTER -->
+    <footer id="contact" class="site-footer">
+      <div class="container footer-inner">
+        <div>
+          <div class="footer-kicker">VIJAY — ERP IMPLEMENTATION ENGINEER</div>
+          <p class="footer-contact">
+            <a href="tel:+918056144840">📞 +91 8056144840</a> &nbsp;|&nbsp; <a href="mailto:vijayissac419@gmail.com">✉️ vijayissac419@gmail.com</a> &nbsp;|&nbsp; 📍 No: 22, Saint Xavier Street, George Town, Chennai, India
+          </p>
+          <p class="footer-sub">
+            <a href="https://www.linkedin.com/in/vijay-%F0%9F%8E%96%EF%B8%8F%F0%9F%92%BC-573233314" target="_blank" rel="noopener noreferrer">LinkedIn Profile</a> • Works 100% offline with zero external network calls • Direct contact: <a href="mailto:vijayissac419@gmail.com">vijayissac419@gmail.com</a> | <a href="tel:+918056144840">+91 8056144840</a>.
+          </p>
+        </div>
+
+        <div class="footer-actions">
+          <button id="footerViewBtn" type="button" class="footer-view-btn" data-i18n="viewCv">
+            View CV
+          </button>
+          <button id="footerDownloadBtn" type="button" class="footer-dl-btn" data-i18n="downloadCv">
+            Download CV
+          </button>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- SINGLE-CLICK CV MODAL -->
+  <div id="cvModalBackdrop" class="modal-backdrop">
+    <div class="modal-dialog">
+      <div class="modal-top">
+        <div>
+          <h3 style="margin: 0; font-size: 18px; font-weight: 900; color: #0A0A0E;">VIJAY — Curriculum Vitae</h3>
+          <p style="margin: 2px 0 0; font-size: 12px; color: #6B7280;">ERP Implementation Engineer | Cloud ERP Solutions | 4+ Years</p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <button id="modalPrintCvBtn" type="button" class="footer-view-btn" style="background: #F5F4F9; color: #0A0A0E;">
+            Print / PDF
+          </button>
+          <button id="modalDownloadCvBtn" type="button" class="footer-dl-btn">
+            Download CV
+          </button>
+          <button id="closeCvModalBtn" type="button" class="footer-view-btn" style="background: #F3F4F6; color: #1F2937;">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <div id="cvDocumentBody" class="modal-body">
+        <div style="border-bottom: 2px solid #A100FF; padding-bottom: 16px;">
+          <h1 style="margin: 0; font-size: 28px; font-weight: 900; color: #0A0A0E;">VIJAY</h1>
+          <p style="margin: 4px 0 0; font-size: 15px; font-weight: 700; color: #7500C0;">ERP Implementation Engineer | Cloud ERP Solutions | 4+ Years</p>
+          <p style="margin: 8px 0 0; font-size: 12px; color: #4B5563;">
+            <a href="tel:+918056144840" style="color: #7500C0; text-decoration: underline; font-weight: 600;">+91 8056144840</a> | <a href="mailto:vijayissac419@gmail.com" style="color: #7500C0; text-decoration: underline; font-weight: 600;">vijayissac419@gmail.com</a> | No: 22, Saint Xavier Street, George Town, Chennai, India | <a href="https://www.linkedin.com/in/vijay-%F0%9F%8E%96%EF%B8%8F%F0%9F%92%BC-573233314" target="_blank" rel="noopener noreferrer" style="color: #7500C0; text-decoration: underline; font-weight: 600;">LinkedIn Profile</a>
+          </p>
+        </div>
+
+        <div>
+          <h2 class="modal-sec-title">Professional Summary</h2>
+          <p style="margin: 0; color: #1F2937;">
+            ERP Implementation Professional with 4+ years of experience in ERP, SaaS, and Cloud-based solutions, successfully delivered Implementation responsibilities. Skilled in the complete Implementation Lifecycle and support Lead Generation, CXO Engagement, Product Demonstrations, Solution Consulting, Negotiation, and Deal Closure, along with end-to-end ERP Implementation, User Training, and Go-Live Support. Achieved 3+ Crore in revenue and successfully deployed 2+ consultants through Staff Augmentation. Strong expertise in client relationship management.
+          </p>
+        </div>
+
+        <div>
+          <h2 class="modal-sec-title">Key Achievements</h2>
+          <ul style="margin: 0; padding-left: 20px; color: #1F2937;">
+            <li>Generated 1 Crore in revenue at Strategic ERP India (2025-2026) through enterprise ERP software sales and Implementation go-live.</li>
+            <li>Delivered 2 Crore in go-live revenue at Nway ERP Technologies by driving new business acquisition and client relationships.</li>
+            <li>Achieved a combined go-live revenue of over 3 Crore across ERP Training, consistently exceeding business growth objectives.</li>
+            <li>Successfully deployed 2+ consultants through Staff Augmentation and closed 4+ Managed Service deals.</li>
+          </ul>
+        </div>
+
+        <div>
+          <h2 class="modal-sec-title">Professional Experience</h2>
+          <div style="display: flex; flex-direction: column; gap: 12px; color: #1F2937;">
+            <div>
+              <div style="font-weight: 700; color: #111827;">Implementation Engineer — IT Aakash Strategic ERP Pvt Ltd [Mumbai, Maharashtra] (August 18, 2025 – Present)</div>
+              <p style="margin: 2px 0 0;">
+                End-to-End ERP Implementation Lifecycle across Construction, EPC, Infrastructure, Manufacturing, Solar, Railway, &amp; Real Estate for India. Business Blueprinting, Requirement Gathering, GAP Analysis, Fit-GAP Workshops &amp; Business Process Re-engineering aligned with global ERP standards. ERP Functional Configuration, Solution Design, Role-Based Access Control (RBAC) &amp; Process Automation. SAP PS equivalent (Project Planning, WBS Structure, Budgeting, Cost Control, Milestone Tracking &amp; Project Monitoring), MM equivalent (Procurement, Vendor Management, Inventory Control, Material Planning &amp; Warehouse Operations), SAP FI equivalent (Finance, General Ledger, Accounts Payable/Receivable, Budgeting, Costing &amp; Contractor Billing Integration), SAP SD equivalent (Sales Operations, CRM Workflows, Order Management, Client Billing &amp; Invoice Processing). DB, SQL Queries, Data Extraction, Data Validation &amp; Master Data Governance. JasperSoft Studio for MIS Reports, Dashboard Development &amp; Business Analytics. Java Programming (basic integration understanding), ERP Interfaces &amp; Custom Functional Enhancements coordination with technical teams. UAT, SIT, Regression Testing, Defect Tracking, Go-Live Readiness &amp; Hypercare Support. Cutover Planning, Upgradation Management, End-User Training, SOP Documentation &amp; ERP Delivery Lifecycle (Discover -&gt; Design -&gt; Build -&gt; Test -&gt; Deploy -&gt; Support -&gt; Optimize).
+              </p>
+            </div>
+            <div>
+              <div style="font-weight: 700; color: #111827;">ERP Jr. Implementation Executive — NWAY Technologies Pvt Ltd [Indore, Madhya Pradesh] (August 14, 2022 – August 14, 2025)</div>
+              <p style="margin: 2px 0 0;">
+                Delivered end-to-end implementation across various domains by managing core modules of NWAY ERP, PPM and CRM, RMC Plants &amp; Machinery, CHRM, Capital Accounts, Weighbridge EXE software. Core Competencies: ERP &amp; SaaS Solution, B2B Lead Generation, Full Sales Cycle Management, CXO &amp; Decision-Maker Engagement, Revenue &amp; Pipeline Management, Commercial Proposals &amp; Negotiations, Pre-Sales &amp; ROI Presentations, Full implementation lifecycle Management. Led ERP practice managing full sales cycle from discovery and demos to proposal and client onboarding. Engaged CXOs, Directors, and Functional Heads. Closed 4+ Managed Service deals. End-to-End ERP Implementation Lifecycle across Construction, EPC, Infrastructure, Manufacturing, Solar, Railway, &amp; Real Estate for India. Delivered comprehensive training sessions, KT, and Q&amp;A sessions; managed client tickets efficiently.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-two-col" style="color: #1F2937;">
+          <div>
+            <h2 class="modal-sec-title" style="margin-top: 0;">Technical Skills</h2>
+            <p style="margin: 0;"><strong>Programming Languages:</strong> Java, Python</p>
+            <p style="margin: 4px 0 0;"><strong>Web Technologies:</strong> HTML</p>
+            <p style="margin: 4px 0 0;"><strong>Database:</strong> PostgreSQL</p>
+            <p style="margin: 4px 0 0;"><strong>Development Tools:</strong> Jupyter Notebook, VS Code</p>
+            <p style="margin: 4px 0 0;"><strong>Version Control:</strong> Git, GitHub</p>
+            <p style="margin: 4px 0 0;"><strong>Other Technologies:</strong> API Integration, SAP S/4HANA, ERP</p>
+          </div>
+          <div>
+            <h2 class="modal-sec-title" style="margin-top: 0;">Non-Tech Skills &amp; Languages</h2>
+            <p style="margin: 0;"><strong>Communication:</strong> Verbal &amp; Written</p>
+            <p style="margin: 4px 0 0;"><strong>Office Tools:</strong> MS Word (Document Preparation), Excel (VLOOKUP, HLOOKUP, XLOOKUP, Pivot Tables, IF Functions, Data Cleaning), PowerPoint (Management Presentations &amp; Kick-off Meetings), Outlook (Email Communication &amp; Meeting Scheduling), Microsoft Office 365.</p>
+            <p style="margin: 6px 0 0;"><strong>Languages:</strong> English, Tamil, Telugu, Hindi</p>
+          </div>
+        </div>
+
+        <div class="modal-two-col" style="color: #1F2937;">
+          <div>
+            <h2 class="modal-sec-title" style="margin-top: 0;">Certifications</h2>
+            <p style="margin: 0;">ERP Certification — NWAY Technologies Pvt Ltd [Indore, Madhya Pradesh] (Completed).</p>
+          </div>
+          <div>
+            <h2 class="modal-sec-title" style="margin-top: 0;">Education</h2>
+            <p style="margin: 0;">Bachelor of Engineering / Computer Science [2018-2022] — Anna University, Gojan School of Business and Technology.</p>
+            <p style="margin: 4px 0 0;">Higher Secondary Certificate / Computer Science [2017-2018] — The Muthialpet Higher Secondary School.</p>
+            <p style="margin: 4px 0 0;">Secondary School Certificate [2015-2016] — The Muthialpet Higher Secondary School.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NON-BLOCKING TOAST NOTIFICATION BANNER -->
+  <div id="toastBanner" role="status" aria-live="polite" class="toast-banner">
+    <span id="toastMessage"></span>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. APPLICATION STATE & RESUME DATA
+      // =========================================================================
+      const appState = {
+        lang: 'en',
+        speaking: false,
+        automationMode: 'none', // 'none' | 'fullTour' | 'lifecycle' | 'kpis'
+        autoStepIdx: 0,
+        fallbackTimer: null,
+        chapterIdx: 0,
+        currentStageIdx: 0,
+        listening: false,
+        recognition: null,
+        photoMode: 'portrait',
+        toastTimer: null,
+        mouthEnergy: 0
+      };
+
+      const SPEECH_LOCALES = {
+        en: 'en-IN',
+        ta: 'ta-IN',
+        te: 'te-IN',
+        hi: 'hi-IN',
+        mr: 'mr-IN',
+        kn: 'kn-IN',
+        ml: 'ml-IN',
+        bn: 'bn-IN',
+        es: 'es-ES',
+        fr: 'fr-FR',
+        de: 'de-DE',
+        ja: 'ja-JP',
+        ar: 'ar-SA'
+      };
+
+      const I18N = {
+        en: {
+          headerSub: 'ERP Implementation Engineer | Cloud ERP Solutions',
+          navSummary: 'Summary',
+          navLifecycle: 'Lifecycle',
+          navImpact: 'Achievements',
+          navExperience: 'Experience',
+          navSkills: 'Skills',
+          navCredentials: 'Education',
+          navContact: 'Contact',
+          voiceBtn: 'Voice Cmd',
+          narrateBtn: 'Narrate',
+          viewCv: 'View CV',
+          downloadCv: 'Download CV',
+          startTour: 'Start Full Auto-Tour',
+          stopTour: 'Pause Auto-Tour',
+          stopBtn: 'Stop',
+          speedLabel: 'Speed:',
+          saveOfflineBtn: 'Save Offline HTML',
+          cmdBarLabel: 'Voice Commands (Speak or Click):',
+          presenterBadge: 'Vijay • 1st-Person AI Presenter',
+          heroKicker: 'Enterprise ERP & Cloud Solutions',
+          heroTitle: 'ERP Implementation Engineer',
+          heroDesc: 'End-to-End ERP Implementation Lifecycle, CXO Engagement, Solution Consulting, User Training & Go-Live Support across Construction, EPC, Infrastructure, Manufacturing, Solar, Railway & Real Estate for India.',
+          snapshotTitle: 'Resume At A Glance',
+          summaryKicker: 'Executive Profile',
+          summaryHeading: 'Professional Summary',
+          summaryBody: 'ERP Implementation Professional with 4+ years of experience in ERP, SaaS, and Cloud-based solutions, successfully delivered Implementation responsibilities. Skilled in the complete Implementation Lifecycle and support Lead Generation, CXO Engagement, Product Demonstrations, Solution Consulting, Negotiation, and Deal Closure, along with end-to-end ERP Implementation, User Training, and Go-Live Support. Achieved 3+ Crore in revenue and successfully deployed 2+ consultants through Staff Augmentation. Strong expertise in client relationship management.',
+          industryLabel: 'End-to-End ERP Implementation Lifecycle Across India',
+          lifecycleKicker: 'ERP Delivery Lifecycle • Button-by-Button AI Automation',
+          lifecycleHeading: 'Discover → Design → Build → Test → Deploy → Support → Optimize',
+          autoPlayStages: 'Auto-Play All 7 Stages',
+          achKicker: 'Key Achievements & KPIs',
+          achHeading: 'Revenue, Go-Live & Delivery Impact',
+          narrateAllKpis: 'Auto-Narrate All KPIs',
+          achCard1: 'Generated 1 Crore in revenue at Strategic ERP India (2025-2026) through enterprise ERP software sales and Implementation go-live.',
+          achCard2: 'Delivered 2 Crore in go-live revenue at Nway ERP Technologies by driving new business acquisition and client relationships.',
+          achCard3: 'Achieved a combined go-live revenue of over 3 Crore across ERP Training, consistently exceeding business growth objectives.',
+          achCard4: '4+ years ERP experience, deployed 2+ consultants through Staff Augmentation, and closed 4+ Managed Service deals.',
+          expKicker: 'Professional Experience',
+          expHeading: 'Enterprise Implementation Roles',
+          skillsKicker: 'Technical & Non-Tech Skills',
+          skillsHeading: 'Platform, Programming & Office Capabilities',
+          techHeading: 'Technical Skills',
+          nonTechHeading: 'Non-Tech Skills & Office 365',
+          certKicker: 'Certifications',
+          certHeading: 'Certifications',
+          eduKicker: 'Education',
+          eduHeading: 'Education'
+        },
+        ta: {
+          headerSub: 'ERP Implementation Engineer | Cloud ERP Solutions',
+          navSummary: 'சுருக்கம்',
+          navLifecycle: 'செயல்முறை',
+          navImpact: 'சாதனைகள்',
+          navExperience: 'அனுபவம்',
+          navSkills: 'திறன்கள்',
+          navCredentials: 'கல்வி',
+          navContact: 'தொடர்பு',
+          voiceBtn: 'குரல் கட்டளை',
+          narrateBtn: 'விவரிப்பு',
+          viewCv: 'CV காண்க',
+          downloadCv: 'CV பதிவிறக்கம்',
+          startTour: 'முழு ஆட்டோ-டூர் தொடங்கு',
+          stopTour: 'ஆட்டோ-டூர் நிறுத்து',
+          stopBtn: 'நிறுத்து',
+          speedLabel: 'வேகம்:',
+          saveOfflineBtn: 'ஆஃப்லைன் HTML சேமி',
+          cmdBarLabel: 'குரல் கட்டளைகள் (பேசவும் அல்லது கிளிக் செய்யவும்):',
+          presenterBadge: 'விஜய் • AI முதன்மை உரையாளர்'
+        },
+        te: {
+          headerSub: 'ERP Implementation Engineer | Cloud ERP Solutions',
+          navSummary: 'సారాంశం',
+          navLifecycle: 'లైఫ్‌సైకిల్',
+          navImpact: 'విజయాలు',
+          navExperience: 'అనుభవం',
+          navSkills: 'నైపుణ్యాలు',
+          navCredentials: 'విద్య',
+          navContact: 'సంప్రదించండి',
+          voiceBtn: 'వాయిస్ కమాండ్',
+          narrateBtn: 'వివరణ',
+          viewCv: 'CV చూడండి',
+          downloadCv: 'CV డౌన్‌లోడ్',
+          startTour: 'పూర్తి ఆటో-టూర్ ప్రారంభించండి',
+          stopTour: 'ఆటో-టూర్ ఆపండి',
+          stopBtn: 'ఆపు',
+          speedLabel: 'వేగం:',
+          saveOfflineBtn: 'ఆఫ్‌లైన్ HTML సేవ్',
+          cmdBarLabel: 'వాయిస్ కమాండ్స్ (మాట్లాడండి లేదా క్లిక్ చేయండి):',
+          presenterBadge: 'విజయ్ • AI ప్రజెంటర్'
+        },
+        hi: {
+          headerSub: 'ERP Implementation Engineer | Cloud ERP Solutions',
+          navSummary: 'सारांश',
+          navLifecycle: 'लाइफसाइकिल',
+          navImpact: 'उपलब्धियां',
+          navExperience: 'अनुभव',
+          navSkills: 'कौशल',
+          navCredentials: 'शिक्षा',
+          navContact: 'संपर्क',
+          voiceBtn: 'वॉइस कमांड',
+          narrateBtn: 'वर्णन',
+          viewCv: 'CV देखें',
+          downloadCv: 'CV डाउनलोड',
+          startTour: 'फुल ऑटो-टूर शुरू करें',
+          stopTour: 'ऑटो-टूर रोकें',
+          stopBtn: 'रोकें',
+          speedLabel: 'गति:',
+          saveOfflineBtn: 'ऑफ़लाइन HTML सहेजें',
+          cmdBarLabel: 'वॉइस कमांड (बोलें या क्लिक करें):',
+          presenterBadge: 'विजय • AI प्रेजेंटर'
+        },
+        mr: { narrateBtn: 'वर्णन', viewCv: 'CV पहा', downloadCv: 'CV डाउनलोड', startTour: 'ऑटो-टूर सुरू करा', stopTour: 'ऑटो-टूर थांबवा', stopBtn: 'थांबवा' },
+        kn: { narrateBtn: 'ವಿವರಣೆ', viewCv: 'CV ವೀಕ್ಷಿಸಿ', downloadCv: 'CV ಡೌನ್‌ಲೋಡ್', startTour: 'ಆಟೋ-ಟೂರ್ ಪ್ರಾರಂಭಿಸಿ', stopTour: 'ಆಟೋ-ಟೂರ್ ನಿಲ್ಲಿಸಿ', stopBtn: 'ನಿಲ್ಲಿಸಿ' },
+        ml: { narrateBtn: 'വിവരണം', viewCv: 'CV കാണുക', downloadCv: 'CV ഡൗൺലോഡ്', startTour: 'ഓട്ടോ-ടൂർ ആരംഭിക്കുക', stopTour: 'ഓട്ടോ-ടൂർ നിർത്തുക', stopBtn: 'നിർത്തുക' },
+        bn: { narrateBtn: 'বর্ণনা', viewCv: 'CV দেখুন', downloadCv: 'CV ডাউনলোড', startTour: 'অটো-ট্যুর শুরু করুন', stopTour: 'অটো-ট্যুর থামান', stopBtn: 'থামান' },
+        es: { narrateBtn: 'Narrar', viewCv: 'Ver CV', downloadCv: 'Descargar CV', startTour: 'Iniciar Auto-Tour', stopTour: 'Pausar Auto-Tour', stopBtn: 'Detener' },
+        fr: { narrateBtn: 'Narrateur', viewCv: 'Voir CV', downloadCv: 'Télécharger CV', startTour: 'Lancer Auto-Tour', stopTour: 'Pause Auto-Tour', stopBtn: 'Arrêter' },
+        de: { narrateBtn: 'Erzählen', viewCv: 'CV ansehen', downloadCv: 'CV herunterladen', startTour: 'Auto-Tour starten', stopTour: 'Auto-Tour pausieren', stopBtn: 'Stopp' },
+        ja: { narrateBtn: 'ナレーション', viewCv: 'CVを見る', downloadCv: 'CVダウンロード', startTour: '自動ツアー開始', stopTour: '自動ツアー停止', stopBtn: '停止' },
+        ar: { narrateBtn: 'سرد', viewCv: 'عرض السيرة', downloadCv: 'تحميل السيرة', startTour: 'بدء الجولة التلقائية', stopTour: 'إيقاف الجولة', stopBtn: 'إيقاف' }
+      };
+
+      const RESUME_DATA = {
+        lifecycleStages: [
+          {
+            code: '01 • DISCOVER',
+            subtitle: 'Discovery, CXO Engagement & Business Blueprinting',
+            description: 'I lead B2B lead generation, CXO & decision-maker engagement, product demonstrations, pre-sales ROI presentations, commercial proposals, negotiation, deal closure, requirement gathering, business blueprinting, GAP analysis, Fit-GAP workshops, and business process re-engineering aligned with global ERP standards.',
+            narration: 'Stage 1, Discover. In my Discovery phase, I drive lead generation, CXO engagement, product demonstrations, pre-sales ROI presentations, commercial proposals, negotiation, and deal closure, followed by requirement gathering, business blueprinting, GAP analysis, Fit-GAP workshops, and business process re-engineering aligned with global ERP standards.',
+            kpis: [
+              { label: 'Commercial Scope', value: 'Full Sales Cycle & CXO Advisory' },
+              { label: 'Discovery Output', value: 'Business Blueprint & Fit-GAP Sign-Off' },
+              { label: 'Alignment', value: 'ROI Presentations & Global ERP Standards' }
+            ],
+            keywords: [
+              'Lead Generation',
+              'CXO Engagement',
+              'Product Demonstrations',
+              'Solution Consulting',
+              'Negotiation & Deal Closure',
+              'Requirement Gathering',
+              'Business Blueprinting',
+              'GAP Analysis',
+              'Fit-GAP Workshops',
+              'Business Process Re-engineering'
+            ]
+          },
+          {
+            code: '02 • DESIGN',
+            subtitle: 'Solution Architecture, RBAC & SAP Process Equivalents',
+            description: 'I architect functional configurations, role-based access control (RBAC), process automation, and ERP process equivalents for SAP PS (Project Planning, WBS Structure, Budgeting, Cost Control, Milestone Tracking), MM (Procurement, Vendor Management, Inventory Control, Material Planning, Warehouse Operations), SAP FI (General Ledger, AP/AR, Costing, Contractor Billing), and SAP SD (Sales Operations, CRM Workflows, Order Management, Client Billing).',
+            narration: 'Stage 2, Design. I execute ERP functional configuration, solution design, Role-Based Access Control, and process automation across SAP PS, MM, FI, and SD equivalents—covering WBS structure, budgeting, cost control, procurement, inventory, general ledger, contractor billing, and sales order workflows.',
+            kpis: [
+              { label: 'Process Coverage', value: 'SAP PS / MM / FI / SD Equivalents' },
+              { label: 'Security & Governance', value: 'Role-Based Access Control (RBAC)' },
+              { label: 'Project Controls', value: 'WBS, Budgeting & Cost Control' }
+            ],
+            keywords: [
+              'Functional Configuration',
+              'Solution Design',
+              'RBAC',
+              'Process Automation',
+              'SAP PS / MM / FI / SD Equivalents',
+              'WBS Structure',
+              'Budgeting',
+              'Cost Control'
+            ]
+          },
+          {
+            code: '03 • BUILD',
+            subtitle: 'Module Configuration, Custom Enhancements & JasperSoft MIS',
+            description: 'I configure end-to-end modules across NWAY ERP, PPM, CRM, RMC Plants & Machinery, CHRM, Capital Accounts, and Weighbridge EXE software, while coordinating Java ERP interfaces, custom functional enhancements, and JasperSoft Studio MIS reports and dashboards.',
+            narration: 'Stage 3, Build. I deliver module configuration across NWAY ERP, PPM, CRM, RMC Plants and Machinery, CHRM, Capital Accounts, and Weighbridge EXE software, while coordinating custom enhancements, Java integration interfaces, and JasperSoft Studio MIS reports and business analytics dashboards.',
+            kpis: [
+              { label: 'Core ERP Suite', value: 'NWAY ERP, PPM, CRM, CHRM, Weighbridge EXE' },
+              { label: 'Analytics Engine', value: 'JasperSoft Studio MIS & Dashboards' },
+              { label: 'Technical Integration', value: 'Java Interfaces & API Integration' }
+            ],
+            keywords: [
+              'Module Configuration',
+              'NWAY ERP',
+              'PPM',
+              'CRM',
+              'RMC Plants & Machinery',
+              'CHRM',
+              'Capital Accounts',
+              'Weighbridge EXE',
+              'Custom Enhancements',
+              'Java Integration Coordination',
+              'JasperSoft Studio MIS & Dashboards'
+            ]
+          },
+          {
+            code: '04 • TEST',
+            subtitle: 'Multi-Tier Testing, SQL Validation & Master Data Governance',
+            description: 'I execute User Acceptance Testing (UAT), System Integration Testing (SIT), regression testing, and defect tracking alongside hands-on PostgreSQL and SQL queries for data extraction, data validation, and strict master data governance prior to production.',
+            narration: 'Stage 4, Test. I lead UAT, SIT, regression testing, and defect tracking, backed by hands-on SQL queries, data extraction, data validation, and master data governance to verify clean data migration and production readiness.',
+            kpis: [
+              { label: 'Testing Rigor', value: 'UAT, SIT & Regression Cycles' },
+              { label: 'Database Verification', value: 'SQL Queries, Extraction & Validation' },
+              { label: 'Data Quality', value: 'Master Data Governance Sign-Off' }
+            ],
+            keywords: [
+              'UAT',
+              'SIT',
+              'Regression Testing',
+              'Defect Tracking',
+              'SQL Queries',
+              'Data Extraction',
+              'Data Validation',
+              'Master Data Governance'
+            ]
+          },
+          {
+            code: '05 • DEPLOY',
+            subtitle: 'Cutover Planning, Upgradation & Multi-Sector Go-Live',
+            description: 'I manage cutover planning, upgradation management, go-live readiness, and production rollouts across 7 core Indian industry verticals: Construction, EPC, Infrastructure, Manufacturing, Solar, Railway, and Real Estate.',
+            narration: 'Stage 5, Deploy. I manage cutover planning, upgradation management, and go-live readiness across seven Indian industry verticals: Construction, EPC, Infrastructure, Manufacturing, Solar, Railway, and Real Estate.',
+            kpis: [
+              { label: 'Industry Verticals', value: '7 Core Indian Sectors Delivered' },
+              { label: 'Launch Execution', value: 'Cutover Planning & Go-Live Readiness' },
+              { label: 'System Evolution', value: 'Upgradation Management' }
+            ],
+            keywords: [
+              'Cutover Planning',
+              'Upgradation Management',
+              'Go-Live Readiness',
+              'Production Rollout',
+              'Construction & EPC',
+              'Infrastructure & Manufacturing',
+              'Solar, Railway & Real Estate'
+            ]
+          },
+          {
+            code: '06 • SUPPORT',
+            subtitle: 'Hypercare, End-User Training & Managed Service SLAs',
+            description: 'I deliver post-go-live hypercare support, structured end-user training, Knowledge Transfer (KT) and Q&A sessions, client ticket management, staff augmentation deployment of 2+ consultants, and 4+ recurring Managed Service deals.',
+            narration: 'Stage 6, Support. I provide hypercare support, end-user training, KT and Q&A sessions, and timely ticket resolution, while deploying 2 plus consultants through Staff Augmentation and managing 4 plus recurring Managed Service deals.',
+            kpis: [
+              { label: 'Staff Augmentation', value: '2+ Consultants Deployed' },
+              { label: 'Managed Services', value: '4+ Recurring Deals Closed' },
+              { label: 'User Adoption', value: 'Hypercare, KT & Q&A Enablement' }
+            ],
+            keywords: [
+              'Hypercare Support',
+              'End-User Training',
+              'KT & Q&A Sessions',
+              'Ticket Management',
+              'SLA Resolution',
+              'Staff Augmentation (2+)',
+              'Managed Services (4+)'
+            ]
+          },
+          {
+            code: '07 • OPTIMIZE',
+            subtitle: 'Continuous Optimization, SOP Governance & Revenue Growth',
+            description: 'I drive continuous post-go-live process optimization, SOP documentation, KPI and ROI tracking, and analytics refinement—contributing to 3+ Crore in combined go-live and ERP training revenue (1 Crore at Strategic ERP India in 2025-2026 and 2 Crore at Nway ERP Technologies).',
+            narration: 'Stage 7, Optimize. I drive continuous improvement, SOP documentation, KPI and ROI tracking, and dashboard analytics refinement—delivering over 3 Crore in combined go-live and ERP training revenue across Strategic ERP India and Nway ERP Technologies.',
+            kpis: [
+              { label: 'Combined Revenue', value: '₹3+ Crore Go-Live & Training' },
+              { label: 'Process Governance', value: 'SOP Documentation & Re-engineering' },
+              { label: 'Client Value', value: 'Recurring Revenue & Retention' }
+            ],
+            keywords: [
+              'Continuous Improvement',
+              'KPI & ROI Tracking',
+              'SOP Documentation',
+              'Process Re-engineering',
+              'Analytics & Dashboard Refinement',
+              'Recurring Revenue',
+              'Client Retention'
+            ]
+          }
+        ],
+        kpiNarrations: [
+          'KPI 1: I generated 1 Crore in revenue at Strategic ERP India in 2025 to 2026 through enterprise ERP software sales and implementation go-live.',
+          'KPI 2: I delivered 2 Crore in go-live revenue at Nway ERP Technologies by driving new business acquisition and client relationships.',
+          'KPI 3: I achieved a combined go-live revenue of over 3 Crore across ERP Training, consistently exceeding business growth objectives.',
+          'KPI 4: With 4 plus years of ERP experience, I successfully deployed 2 plus consultants through Staff Augmentation and closed 4 plus Managed Service deals.'
+        ],
+        chapters: [
+          {
+            id: 'top',
+            label: '01 • Hero & Identity',
+            text: 'Hello, I am Vijay, an ERP Implementation Engineer with over 4 years of experience in ERP, SaaS, and Cloud ERP solutions, based in Chennai, India.'
+          },
+          {
+            id: 'summary',
+            label: '02 • Professional Summary',
+            text: 'In my career across ERP, SaaS, and Cloud-based solutions, I have led implementation responsibilities across Lead Generation, CXO Engagement, Product Demonstrations, Solution Consulting, Negotiation, Deal Closure, User Training, Go-Live Support, Staff Augmentation with 2 plus consultants, and over 3 Crore in revenue across Construction, EPC, Infrastructure, Manufacturing, Solar, Railway, and Real Estate for India.'
+          },
+          {
+            id: 'lifecycle',
+            label: '03 • 7-Stage ERP Lifecycle',
+            text: 'I execute the complete 7-stage ERP Delivery Lifecycle: Discover, Design, Build, Test, Deploy, Support, and Optimize—spanning Fit-GAP workshops, SAP PS, MM, FI, and SD equivalents, NWAY ERP modules, JasperSoft Studio MIS dashboards, SQL data validation, cutover planning, and hypercare support.'
+          },
+          {
+            id: 'achievements',
+            label: '04 • Key Achievements & KPIs',
+            text: 'I generated 1 Crore in revenue at Strategic ERP India between 2025 and 2026, delivered 2 Crore in go-live revenue at Nway ERP Technologies, achieved over 3 Crore combined across ERP Training and go-lives, deployed 2 plus consultants through Staff Augmentation, and closed 4 plus Managed Service deals.'
+          },
+          {
+            id: 'experience',
+            label: '05 • Professional Experience',
+            text: 'Since August 18, 2025, I have worked as an Implementation Engineer at IT Aakash Strategic ERP Private Limited in Mumbai, and from August 14, 2022 to August 14, 2025, I served as an ERP Junior Implementation Executive at NWAY Technologies Private Limited in Indore.'
+          },
+          {
+            id: 'skills',
+            label: '06 • Technical & Office 365 Skills',
+            text: 'My technical skills include Java, Python, HTML, PostgreSQL, Jupyter Notebook, VS Code, Git, GitHub, API Integration, SAP S/4HANA, and ERP, alongside MS Word, Excel with VLOOKUP, HLOOKUP, XLOOKUP, Pivot Tables, IF Functions, and Data Cleaning, PowerPoint, Outlook, Microsoft Office 365, and fluency in English, Tamil, Telugu, and Hindi.'
+          },
+          {
+            id: 'credentials',
+            label: '07 • Certifications & Education',
+            text: 'I hold a completed ERP Certification from NWAY Technologies Private Limited, a Bachelor of Engineering in Computer Science from Anna University Gojan School of Business and Technology for 2018 to 2022, and HSC and SSC qualifications from The Muthialpet Higher Secondary School.'
+          }
+        ]
+      };
+
+      // =========================================================================
+      // 2. UI HELPERS & TOAST NOTIFICATIONS
+      // =========================================================================
+      function showToast(msg) {
+        const banner = document.getElementById('toastBanner');
+        const textEl = document.getElementById('toastMessage');
+        if (!banner || !textEl) return;
+        textEl.textContent = msg;
+        banner.classList.add('is-visible');
+        clearTimeout(appState.toastTimer);
+        appState.toastTimer = setTimeout(() => {
+          banner.classList.remove('is-visible');
+        }, 3200);
+      }
+
+      function updateStatus(msg) {
+        const el = document.getElementById('liveStatusText');
+        if (el) el.textContent = msg;
+      }
+
+      function setCaption(tag, text) {
+        const tagEl = document.getElementById('captionStatusTag');
+        const txtEl = document.getElementById('captionText');
+        if (tagEl) tagEl.textContent = tag;
+        if (txtEl) txtEl.textContent = text;
+      }
+
+      // =========================================================================
+      // 3. REAL-TIME CANVAS SPEECH OVERLAY & PRESENTER AURA
+      // =========================================================================
+      function initSpeechOverlayCanvas() {
+        const canvas = document.getElementById('speechOverlayCanvas');
+        if (!canvas || !canvas.getContext) return;
+        const ctx = canvas.getContext('2d');
+        let phase = 0;
+
+        function renderLoop() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          if (appState.speaking) {
+            phase += 0.22;
+            const pulse = 0.5 + 0.5 * Math.sin(phase);
+            appState.mouthEnergy = pulse;
+
+            // Subtle purple acoustic ring around portrait frame
+            ctx.save();
+            ctx.strokeStyle = 'rgba(184, 51, 255, ' + (0.35 + 0.45 * pulse).toFixed(2) + ')';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(canvas.width / 2, canvas.height / 2, 34 + pulse * 2.5, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Subtle lower equalizer arc
+            ctx.fillStyle = 'rgba(224, 170, 255, ' + (0.4 + 0.4 * pulse).toFixed(2) + ')';
+            const barCount = 5;
+            const totalW = barCount * 5;
+            const startX = (canvas.width - totalW) / 2;
+            for (let i = 0; i < barCount; i++) {
+              const h = 3 + Math.abs(Math.sin(phase + i * 0.9)) * 7;
+              ctx.fillRect(startX + i * 5, canvas.height - 8 - h, 3, h);
+            }
+            ctx.restore();
+          }
+          requestAnimationFrame(renderLoop);
+        }
+        requestAnimationFrame(renderLoop);
+      }
+
+      function setSpeakingVisuals(active, labelText) {
+        appState.speaking = active;
+        const ring = document.getElementById('presenterRing');
+        const wave = document.getElementById('presenterWave');
+        const dot = document.getElementById('presenterLiveDot');
+        const chapLabel = document.getElementById('presenterChapterLabel');
+
+        if (ring) {
+          if (active) ring.classList.add('is-speaking-ring');
+          else ring.classList.remove('is-speaking-ring');
+        }
+        if (wave) {
+          if (active) wave.classList.remove('wave-idle');
+          else wave.classList.add('wave-idle');
+        }
+        if (dot) {
+          dot.style.background = active ? '#A100FF' : '#9CA3AF';
+          dot.style.boxShadow = active ? '0 0 10px #A100FF' : 'none';
+        }
+        if (chapLabel && labelText) {
+          chapLabel.textContent = labelText;
+        }
+      }
+
+      // =========================================================================
+      // 4. SPEECH SYNTHESIS ENGINE (WITH TIMED OFFLINE FALLBACK)
+      // =========================================================================
+      function cancelSpeechOnly() {
+        clearTimeout(appState.fallbackTimer);
+        appState.fallbackTimer = null;
+        if ('speechSynthesis' in window) {
+          try {
+            window.speechSynthesis.cancel();
+          } catch (e) {
+            // Ignore cancel errors in restricted environments
+          }
+        }
+        setSpeakingVisuals(false);
+      }
+
+      function stopAllAutomation() {
+        appState.automationMode = 'none';
+        cancelSpeechOnly();
+        clearKpiHighlights();
+        updateAutomationButtonsUI();
+        setSpeakingVisuals(false, 'Ready for 1st-Person AI Narration');
+        updateStatus('Automation stopped');
+      }
+
+      function speakUtterance(text, label, onComplete) {
+        cancelSpeechOnly();
+        setCaption(label || 'AI NARRATION', text);
+        setSpeakingVisuals(true, label || 'Narrating...');
+
+        const pace = parseFloat(document.getElementById('paceSelect')?.value || '1') || 1;
+        const estimatedMs = Math.max(2600, Math.min(18000, Math.round((text.length * 58) / pace)));
+
+        let finished = false;
+        function finishStep() {
+          if (finished) return;
+          finished = true;
+          clearTimeout(appState.fallbackTimer);
+          appState.fallbackTimer = null;
+          setSpeakingVisuals(false);
+          if (typeof onComplete === 'function') {
+            onComplete();
+          }
+        }
+
+        // Timed fallback ensures button-by-button automation advances smoothly even if browser TTS is muted or unavailable
+        appState.fallbackTimer = setTimeout(finishStep, estimatedMs + 600);
+
+        if ('speechSynthesis' in window) {
+          try {
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = SPEECH_LOCALES[appState.lang] || 'en-IN';
+            utter.rate = pace;
+            utter.pitch = 1;
+            utter.onstart = function () {
+              setSpeakingVisuals(true, label);
+            };
+            utter.onend = function () {
+              setTimeout(finishStep, 320);
+            };
+            utter.onerror = function () {
+              // Keep timed fallback active so captions & auto-advance continue cleanly
+            };
+            window.speechSynthesis.speak(utter);
+          } catch (err) {
+            // Timed fallback handles progression
+          }
+        }
+      }
+
+      function updateAutomationButtonsUI() {
+        const dict = I18N[appState.lang] || I18N.en;
+        const tourBtn = document.getElementById('autoTourToggleBtn');
+        const tourIcon = document.getElementById('autoTourIcon');
+        const tourText = document.getElementById('autoTourText');
+        const lcIcon = document.getElementById('lifecycleAutoIcon');
+        const lcText = document.getElementById('lifecycleAutoText');
+
+        const isFull = appState.automationMode === 'fullTour';
+        const isLc = appState.automationMode === 'lifecycle';
+
+        if (tourBtn) {
+          if (isFull) tourBtn.classList.add('is-active');
+          else tourBtn.classList.remove('is-active');
+        }
+        if (tourIcon) tourIcon.textContent = isFull ? '⏸' : '▶';
+        if (tourText) tourText.textContent = isFull ? dict.stopTour : dict.startTour;
+
+        if (lcIcon) lcIcon.textContent = isLc ? '⏸' : '▶';
+        if (lcText) lcText.textContent = isLc ? 'Stop 7-Stage Auto-Play' : dict.autoPlayStages;
+      }
+
+      // =========================================================================
+      // 5. PROFILE PHOTO FRAMING ("Vijay Profile (1).png" PRIMARY)
+      // =========================================================================
+      function applyPhotoSource(imgEl) {
+        if (!imgEl) return;
+        imgEl.style.display = 'block';
+        imgEl.dataset.fb1 = '';
+        imgEl.dataset.fb2 = '';
+        imgEl.dataset.fb3 = '';
+        imgEl.dataset.fb4 = '';
+        imgEl.src = 'Vijay Profile (1).png';
+      }
+
+      function setProfilePhotoMode(mode) {
+        const isSuit = mode === 'suit';
+        appState.photoMode = isSuit ? 'suit' : 'portrait';
+
+        const portraitBtn = document.getElementById('viewPortraitBtn');
+        const suitBtn = document.getElementById('viewStandingBtn');
+        const presenterImg = document.getElementById('presenterPhotoImg');
+        const fallbackSvg = document.getElementById('presenterFallbackSvg');
+        const heroImg = document.getElementById('heroStandingPhotoImg');
+        const heroFb = document.getElementById('heroProfileFallback');
+
+        if (portraitBtn && suitBtn) {
+          portraitBtn.className = !isSuit ? 'mode-btn active' : 'mode-btn inactive';
+          suitBtn.className = isSuit ? 'mode-btn active' : 'mode-btn inactive';
+        }
+
+        if (fallbackSvg) fallbackSvg.style.display = 'none';
+        if (heroFb) heroFb.style.display = 'none';
+
+        if (presenterImg) {
+          applyPhotoSource(presenterImg);
+          presenterImg.style.objectPosition = isSuit ? '50% 22%' : '50% 18%';
+        }
+
+        if (heroImg) {
+          applyPhotoSource(heroImg);
+          heroImg.style.objectPosition = isSuit ? '50% 22%' : '50% 18%';
+        }
+      }
+
+      // =========================================================================
+      // 6. 7-STAGE ERP DELIVERY LIFECYCLE BUTTON-BY-BUTTON AUTOMATION
+      // =========================================================================
+      function renderLifecycleStage(idx, shouldScroll) {
+        const stages = RESUME_DATA.lifecycleStages;
+        const safeIdx = ((idx % stages.length) + stages.length) % stages.length;
+        appState.currentStageIdx = safeIdx;
+        const stage = stages[safeIdx];
+
+        document.querySelectorAll('.lifecycle-tab').forEach((btn, i) => {
+          if (i === safeIdx) btn.classList.add('is-active');
+          else btn.classList.remove('is-active');
+        });
+
+        const codeEl = document.getElementById('lifecycleStageCode');
+        const subEl = document.getElementById('lifecycleStageSubtitle');
+        const descEl = document.getElementById('lifecycleStageDesc');
+        const kpiWrap = document.getElementById('lifecycleStageKpis');
+        const kwWrap = document.getElementById('lifecycleStageKeywords');
+
+        if (codeEl) codeEl.textContent = stage.code;
+        if (subEl) subEl.textContent = stage.subtitle;
+        if (descEl) descEl.textContent = stage.description;
+
+        if (kpiWrap) {
+          kpiWrap.innerHTML = '';
+          stage.kpis.forEach((kpi) => {
+            const box = document.createElement('div');
+            box.className = 'lifecycle-kpi-box';
+            box.innerHTML = `<div class="lifecycle-kpi-label">${kpi.label}</div><div class="lifecycle-kpi-val">${kpi.value}</div>`;
+            kpiWrap.appendChild(box);
+          });
+        }
+
+        if (kwWrap) {
+          kwWrap.innerHTML = '';
+          stage.keywords.forEach((kw) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'kw-btn';
+            btn.textContent = kw;
+            btn.addEventListener('click', function () {
+              stopAllAutomation();
+              kwWrap.querySelectorAll('.kw-btn').forEach((b) => b.classList.remove('is-active'));
+              btn.classList.add('is-active');
+              const kwNarration = `In ${stage.code}, my work on ${kw} includes: ${stage.description}`;
+              speakUtterance(kwNarration, `${stage.code} • ${kw}`);
+            });
+            kwWrap.appendChild(btn);
+          });
+        }
+
+        if (shouldScroll) {
+          document.getElementById('lifecycle')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
+
+      function playLifecycleStep(idx) {
+        if (appState.automationMode !== 'lifecycle') return;
+        const stages = RESUME_DATA.lifecycleStages;
+        if (idx >= stages.length) {
+          stopAllAutomation();
+          showToast('Completed all 7 ERP Delivery Lifecycle stages.');
+          return;
+        }
+        renderLifecycleStage(idx, true);
+        const stage = stages[idx];
+        updateStatus(`Auto-Playing Lifecycle: ${stage.code}`);
+        speakUtterance(stage.narration, stage.code, function () {
+          if (appState.automationMode === 'lifecycle') {
+            playLifecycleStep(idx + 1);
+          }
+        });
+      }
+
+      function startLifecycleAutoPlay() {
+        stopAllAutomation();
+        appState.automationMode = 'lifecycle';
+        updateAutomationButtonsUI();
+        showToast('Starting button-by-button automation across all 7 Lifecycle stages...');
+        playLifecycleStep(0);
+      }
+
+      // =========================================================================
+      // 7. CLICKABLE KPI CARDS & KPI AUTO-NARRATION
+      // =========================================================================
+      function clearKpiHighlights() {
+        document.querySelectorAll('.kpi-card').forEach((card) => card.classList.remove('is-narrating'));
+      }
+
+      function narrateSingleKpi(idx, onComplete) {
+        const cards = document.querySelectorAll('.kpi-card');
+        clearKpiHighlights();
+        const card = cards[idx];
+        if (card) {
+          card.classList.add('is-narrating');
+        }
+        const text = RESUME_DATA.kpiNarrations[idx] || '';
+        speakUtterance(text, `KPI 0${idx + 1} / 04`, function () {
+          if (card) card.classList.remove('is-narrating');
+          if (typeof onComplete === 'function') onComplete();
+        });
+      }
+
+      function playKpiStep(idx) {
+        if (appState.automationMode !== 'kpis') return;
+        if (idx >= RESUME_DATA.kpiNarrations.length) {
+          stopAllAutomation();
+          showToast('Completed all KPI achievement narrations.');
+          return;
+        }
+        document.getElementById('achievements')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        updateStatus(`Narrating KPI ${idx + 1} of 4`);
+        narrateSingleKpi(idx, function () {
+          if (appState.automationMode === 'kpis') {
+            playKpiStep(idx + 1);
+          }
+        });
+      }
+
+      function startKpiAutoNarration() {
+        stopAllAutomation();
+        appState.automationMode = 'kpis';
+        updateAutomationButtonsUI();
+        showToast('Auto-narrating all 4 Key Achievement KPIs...');
+        playKpiStep(0);
+      }
+
+      // =========================================================================
+      // 8. FULL PORTFOLIO AUTO-TOUR (SECTIONS + LIFECYCLE STAGES + KPIs)
+      // =========================================================================
+      function buildFullTourQueue() {
+        const queue = [];
+        // 1. Hero & Summary
+        queue.push({
+          sectionId: 'top',
+          label: '01 • Hero & Identity',
+          text: RESUME_DATA.chapters[0].text
+        });
+        queue.push({
+          sectionId: 'summary',
+          label: '02 • Professional Summary',
+          text: RESUME_DATA.chapters[1].text
+        });
+        // 2. All 7 Lifecycle Stages button-by-button
+        RESUME_DATA.lifecycleStages.forEach((st, idx) => {
+          queue.push({
+            sectionId: 'lifecycle',
+            stageIdx: idx,
+            label: st.code,
+            text: st.narration
+          });
+        });
+        // 3. All 4 KPI cards button-by-button
+        RESUME_DATA.kpiNarrations.forEach((kpiText, idx) => {
+          queue.push({
+            sectionId: 'achievements',
+            kpiIdx: idx,
+            label: `Achievement KPI 0${idx + 1}`,
+            text: kpiText
+          });
+        });
+        // 4. Experience, Skills & Credentials
+        queue.push({
+          sectionId: 'experience',
+          label: '05 • Professional Experience',
+          text: RESUME_DATA.chapters[4].text
+        });
+        queue.push({
+          sectionId: 'skills',
+          label: '06 • Technical & Office 365 Skills',
+          text: RESUME_DATA.chapters[5].text
+        });
+        queue.push({
+          sectionId: 'credentials',
+          label: '07 • Certifications & Education',
+          text: RESUME_DATA.chapters[6].text
+        });
+        return queue;
+      }
+
+      function runFullTourStep(stepIdx) {
+        if (appState.automationMode !== 'fullTour') return;
+        const queue = buildFullTourQueue();
+        if (stepIdx >= queue.length) {
+          stopAllAutomation();
+          showToast('Completed full portfolio AI walkthrough.');
+          return;
+        }
+        const item = queue[stepIdx];
+        clearKpiHighlights();
+
+        const targetEl = document.getElementById(item.sectionId);
+        if (targetEl) {
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        if (typeof item.stageIdx === 'number') {
+          renderLifecycleStage(item.stageIdx, false);
+        }
+        if (typeof item.kpiIdx === 'number') {
+          const card = document.querySelectorAll('.kpi-card')[item.kpiIdx];
+          if (card) card.classList.add('is-narrating');
+        }
+
+        updateStatus(`Full Auto-Tour (${stepIdx + 1}/${queue.length}): ${item.label}`);
+        speakUtterance(item.text, item.label, function () {
+          if (appState.automationMode === 'fullTour') {
+            runFullTourStep(stepIdx + 1);
+          }
+        });
+      }
+
+      function startFullAutoTour() {
+        stopAllAutomation();
+        appState.automationMode = 'fullTour';
+        updateAutomationButtonsUI();
+        showToast('Starting full portfolio AI auto-tour...');
+        runFullTourStep(0);
+      }
+
+      function speakChapter(idx) {
+        stopAllAutomation();
+        const chapters = RESUME_DATA.chapters;
+        const safeIdx = ((idx % chapters.length) + chapters.length) % chapters.length;
+        appState.chapterIdx = safeIdx;
+        const ch = chapters[safeIdx];
+        document.getElementById(ch.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        speakUtterance(ch.text, ch.label);
+      }
+
+      // =========================================================================
+      // 9. MULTI-LANGUAGE SWITCHER & VOICE COMMANDS
+      // =========================================================================
+      function applyLanguage(langCode) {
+        const selected = I18N[langCode] ? langCode : 'en';
+        appState.lang = selected;
+        const selEl = document.getElementById('languageSelect');
+        if (selEl) selEl.value = selected;
+
+        const dict = I18N[selected] || I18N.en;
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.getAttribute('data-i18n');
+          if (key && Object.prototype.hasOwnProperty.call(dict, key)) {
+            el.textContent = dict[key];
+          }
+        });
+
+        updateAutomationButtonsUI();
+        showToast('Language set to ' + selected.toUpperCase());
+      }
+
+      function executeVoiceCommand(rawText) {
+        const cmd = (rawText || '').toLowerCase().trim();
+        if (!cmd) return;
+
+        if (cmd.includes('start tour') || cmd.includes('full tour') || cmd.includes('auto tour')) {
+          startFullAutoTour();
+        } else if (cmd.includes('play lifecycle') || cmd.includes('lifecycle')) {
+          startLifecycleAutoPlay();
+        } else if (cmd.includes('discover')) {
+          stopAllAutomation();
+          renderLifecycleStage(0, true);
+          speakUtterance(RESUME_DATA.lifecycleStages[0].narration, '01 • DISCOVER');
+        } else if (cmd.includes('design')) {
+          stopAllAutomation();
+          renderLifecycleStage(1, true);
+          speakUtterance(RESUME_DATA.lifecycleStages[1].narration, '02 • DESIGN');
+        } else if (cmd.includes('build')) {
+          stopAllAutomation();
+          renderLifecycleStage(2, true);
+          speakUtterance(RESUME_DATA.lifecycleStages[2].narration, '03 • BUILD');
+        } else if (cmd.includes('test')) {
+          stopAllAutomation();
+          renderLifecycleStage(3, true);
+          speakUtterance(RESUME_DATA.lifecycleStages[3].narration, '04 • TEST');
+        } else if (cmd.includes('deploy')) {
+          stopAllAutomation();
+          renderLifecycleStage(4, true);
+          speakUtterance(RESUME_DATA.lifecycleStages[4].narration, '05 • DEPLOY');
+        } else if (cmd.includes('support')) {
+          stopAllAutomation();
+          renderLifecycleStage(5, true);
+          speakUtterance(RESUME_DATA.lifecycleStages[5].narration, '06 • SUPPORT');
+        } else if (cmd.includes('optimize')) {
+          stopAllAutomation();
+          renderLifecycleStage(6, true);
+          speakUtterance(RESUME_DATA.lifecycleStages[6].narration, '07 • OPTIMIZE');
+        } else if (cmd.includes('kpi') || cmd.includes('achievement')) {
+          startKpiAutoNarration();
+        } else if (cmd.includes('stop')) {
+          stopAllAutomation();
+          showToast('Stopped AI narration & automation.');
+        } else if (cmd.includes('narrat') || cmd.includes('speak')) {
+          speakChapter(appState.chapterIdx || 0);
+        } else if (cmd.includes('experience') || cmd.includes('work')) {
+          document.getElementById('experience')?.scrollIntoView({ behavior: 'smooth' });
+          showToast('Jumped to Experience');
+        } else if (cmd.includes('skill')) {
+          document.getElementById('skills')?.scrollIntoView({ behavior: 'smooth' });
+          showToast('Jumped to Skills');
+        } else if (cmd.includes('education') || cmd.includes('certif')) {
+          document.getElementById('credentials')?.scrollIntoView({ behavior: 'smooth' });
+          showToast('Jumped to Education');
+        } else if (cmd.includes('download') || cmd.includes('cv') || cmd.includes('resume')) {
+          downloadCvFile();
+        } else {
+          showToast('Voice command: ' + cmd);
+        }
+      }
+
+      function initVoiceRecognition() {
+        const btn = document.getElementById('voiceListenBtn');
+        const dot = document.getElementById('micStatusDot');
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+        if (btn) {
+          btn.addEventListener('click', function () {
+            if (!SpeechRec) {
+              showToast('SpeechRecognition unavailable; use the quick command buttons.');
+              return;
+            }
+            if (appState.listening && appState.recognition) {
+              appState.recognition.stop();
+              appState.listening = false;
+              if (dot) {
+                dot.style.background = '#34D399';
+                dot.style.animation = 'none';
+              }
+              return;
+            }
+            try {
+              const rec = new SpeechRec();
+              rec.lang = SPEECH_LOCALES[appState.lang] || 'en-IN';
+              rec.interimResults = false;
+              rec.maxAlternatives = 1;
+
+              rec.onstart = function () {
+                appState.listening = true;
+                if (dot) {
+                  dot.style.background = '#F43F5E';
+                  dot.style.animation = 'micPing 1s cubic-bezier(0, 0, 0.2, 1) infinite';
+                }
+                showToast('Listening... speak a command.');
+              };
+              rec.onresult = function (ev) {
+                const spoken = ev.results[0][0].transcript;
+                executeVoiceCommand(spoken);
+              };
+              rec.onerror = function () {
+                showToast('Mic permission unavailable; use the command chips.');
+              };
+              rec.onend = function () {
+                appState.listening = false;
+                if (dot) {
+                  dot.style.background = '#34D399';
+                  dot.style.animation = 'none';
+                }
+              };
+
+              appState.recognition = rec;
+              rec.start();
+            } catch (e) {
+              showToast('Could not start voice recognition.');
+            }
+          });
+        }
+
+        document.querySelectorAll('.voice-chip').forEach((chip) => {
+          chip.addEventListener('click', function () {
+            executeVoiceCommand(chip.getAttribute('data-voice') || '');
+          });
+        });
+      }
+
+      // =========================================================================
+      // 10. CV MODAL, DOWNLOAD & OFFLINE HTML EXPORT
+      // =========================================================================
+      function openCvModal() {
+        document.getElementById('cvModalBackdrop')?.classList.add('is-open');
+      }
+
+      function closeCvModal() {
+        document.getElementById('cvModalBackdrop')?.classList.remove('is-open');
+      }
+
+      function downloadBlobFile(content, filename, mimeType) {
+        try {
+          const blob = new Blob([content], { type: mimeType });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = filename;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          showToast('Downloaded ' + filename);
+        } catch (err) {
+          showToast('Download could not be initiated.');
+        }
+      }
+
+      function downloadCvFile() {
+        const bodyHtml = document.getElementById('cvDocumentBody')?.innerHTML || '';
+        const cvDoc = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VIJAY - CV</title>
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; color: #111; max-width: 860px; margin: 32px auto; padding: 0 20px; line-height: 1.55; }
+    h1 { margin: 0; font-size: 28px; color: #0A0A0E; }
+    h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: #7500C0; border-bottom: 1px solid #ddd; padding-bottom: 4px; margin-top: 20px; }
+    ul { padding-left: 20px; }
+  </style>
+</head>
+<body>${bodyHtml}</body>
+</html>`;
+        downloadBlobFile(cvDoc, 'Vijay_Resume_CV.html', 'text/html;charset=utf-8');
+      }
+
+      function saveOfflinePortfolioHtml() {
+        const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        downloadBlobFile(fullHtml, 'index.html', 'text/html;charset=utf-8');
+      }
+
+      // =========================================================================
+      // 11. SCROLL REVEALS, KPI COUNTERS & EVENT WIRING
+      // =========================================================================
+      function runCountersOnce() {
+        document.querySelectorAll('.kpi-counter').forEach((el) => {
+          const target = parseInt(el.getAttribute('data-target') || '0', 10);
+          let val = 0;
+          const step = Math.max(1, target / 20);
+          const timer = setInterval(() => {
+            val += step;
+            if (val >= target) {
+              el.textContent = String(target);
+              clearInterval(timer);
+            } else {
+              el.textContent = String(Math.floor(val));
+            }
+          }, 40);
+        });
+      }
+
+      function initScrollAnimations() {
+        const sections = document.querySelectorAll('.reveal-section');
+        if (!('IntersectionObserver' in window)) {
+          sections.forEach((s) => s.classList.add('is-visible'));
+          runCountersOnce();
+          return;
+        }
+
+        let counted = false;
+        const obs = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                if (!counted && entry.target.id === 'achievements') {
+                  counted = true;
+                  runCountersOnce();
+                }
+                obs.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.12 }
+        );
+
+        sections.forEach((s) => obs.observe(s));
+      }
+
+      window.addEventListener('DOMContentLoaded', function () {
+        initSpeechOverlayCanvas();
+        initVoiceRecognition();
+        initScrollAnimations();
+        setProfilePhotoMode('portrait');
+        renderLifecycleStage(0, false);
+
+        // Language selector
+        document.getElementById('languageSelect')?.addEventListener('change', function (e) {
+          applyLanguage(e.target.value);
+        });
+
+        // Header & Hero Automation Controls
+        document.getElementById('narrationBtn')?.addEventListener('click', function () {
+          if (appState.speaking) stopAllAutomation();
+          else speakChapter(appState.chapterIdx || 0);
+        });
+        document.getElementById('stopAllSpeechBtn')?.addEventListener('click', stopAllAutomation);
+        document.getElementById('autoTourToggleBtn')?.addEventListener('click', function () {
+          if (appState.automationMode === 'fullTour') stopAllAutomation();
+          else startFullAutoTour();
+        });
+        document.getElementById('heroStartTourBtn')?.addEventListener('click', startFullAutoTour);
+
+        document.getElementById('prevChapterBtn')?.addEventListener('click', function () {
+          speakChapter(appState.chapterIdx - 1);
+        });
+        document.getElementById('nextChapterBtn')?.addEventListener('click', function () {
+          speakChapter(appState.chapterIdx + 1);
+        });
+
+        // 7-Stage Lifecycle Buttons & Automation
+        document.querySelectorAll('.lifecycle-tab').forEach((btn) => {
+          btn.addEventListener('click', function () {
+            stopAllAutomation();
+            const idx = parseInt(btn.getAttribute('data-stage') || '0', 10);
+            renderLifecycleStage(idx, false);
+            const stage = RESUME_DATA.lifecycleStages[idx];
+            if (stage) {
+              speakUtterance(stage.narration, stage.code);
+            }
+          });
+        });
+
+        document.getElementById('lifecycleAutoPlayBtn')?.addEventListener('click', function () {
+          if (appState.automationMode === 'lifecycle') stopAllAutomation();
+          else startLifecycleAutoPlay();
+        });
+
+        document.getElementById('lifecycleNarrateCurrentBtn')?.addEventListener('click', function () {
+          stopAllAutomation();
+          const stage = RESUME_DATA.lifecycleStages[appState.currentStageIdx || 0];
+          if (stage) speakUtterance(stage.narration, stage.code);
+        });
+
+        document.getElementById('stagePrevBtn')?.addEventListener('click', function () {
+          stopAllAutomation();
+          const prevIdx = appState.currentStageIdx - 1;
+          renderLifecycleStage(prevIdx, false);
+          const stage = RESUME_DATA.lifecycleStages[appState.currentStageIdx];
+          if (stage) speakUtterance(stage.narration, stage.code);
+        });
+
+        document.getElementById('stageNextBtn')?.addEventListener('click', function () {
+          stopAllAutomation();
+          const nextIdx = appState.currentStageIdx + 1;
+          renderLifecycleStage(nextIdx, false);
+          const stage = RESUME_DATA.lifecycleStages[appState.currentStageIdx];
+          if (stage) speakUtterance(stage.narration, stage.code);
+        });
+
+        // KPI Cards & Auto-Narrate All KPIs
+        document.getElementById('autoNarrateKpisBtn')?.addEventListener('click', function () {
+          if (appState.automationMode === 'kpis') stopAllAutomation();
+          else startKpiAutoNarration();
+        });
+
+        document.querySelectorAll('.kpi-card').forEach((card) => {
+          card.addEventListener('click', function () {
+            stopAllAutomation();
+            const idx = parseInt(card.getAttribute('data-kpi-idx') || '0', 10);
+            narrateSingleKpi(idx);
+          });
+        });
+
+        // Role Narration Buttons
+        document.getElementById('narrateRole1Btn')?.addEventListener('click', function () {
+          stopAllAutomation();
+          speakUtterance(
+            'Since August 18, 2025, I have worked as an Implementation Engineer at IT Aakash Strategic ERP Private Limited in Mumbai, delivering end-to-end ERP implementations across Construction, EPC, Infrastructure, Manufacturing, Solar, Railway, and Real Estate for India, including SAP PS, MM, FI, and SD equivalents, SQL data validation, JasperSoft Studio MIS dashboards, UAT and SIT testing, and hypercare support.',
+            'Role 01 • IT Aakash Strategic ERP'
+          );
+        });
+
+        document.getElementById('narrateRole2Btn')?.addEventListener('click', function () {
+          stopAllAutomation();
+          speakUtterance(
+            'From August 14, 2022 to August 14, 2025, I served as an ERP Junior Implementation Executive at NWAY Technologies Private Limited in Indore, managing NWAY ERP, PPM, CRM, RMC Plants and Machinery, CHRM, Capital Accounts, and Weighbridge EXE software, engaging CXOs, closing 4 plus Managed Service deals, and delivering user training and ticket support.',
+            'Role 02 • NWAY Technologies'
+          );
+        });
+
+        // AI Presenter Compact Toggle & Portrait/Suit View Switcher
+        document.getElementById('togglePresenterCompactBtn')?.addEventListener('click', function () {
+          document.getElementById('presenterBody')?.classList.toggle('is-collapsed');
+        });
+        document.getElementById('viewPortraitBtn')?.addEventListener('click', function () {
+          setProfilePhotoMode('portrait');
+        });
+        document.getElementById('viewStandingBtn')?.addEventListener('click', function () {
+          setProfilePhotoMode('suit');
+        });
+
+        // CV Modal, Download & Offline Export
+        ['topViewCvBtn', 'heroViewBtn', 'footerViewBtn'].forEach((id) => {
+          document.getElementById(id)?.addEventListener('click', openCvModal);
+        });
+        document.getElementById('closeCvModalBtn')?.addEventListener('click', closeCvModal);
+        document.getElementById('cvModalBackdrop')?.addEventListener('click', function (e) {
+          if (e.target === e.currentTarget) closeCvModal();
+        });
+
+        ['topDownloadCvBtn', 'heroDownloadBtn', 'footerDownloadBtn', 'modalDownloadCvBtn'].forEach((id) => {
+          document.getElementById(id)?.addEventListener('click', downloadCvFile);
+        });
+        document.getElementById('modalPrintCvBtn')?.addEventListener('click', function () {
+          window.print();
+        });
+        document.getElementById('saveOfflineHtmlBtn')?.addEventListener('click', saveOfflinePortfolioHtml);
+      });
+    })();
+  </script>
+</body>
+</html>
